@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Green Analytics - Data Processing Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">Campus Green Habit Tracker</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="log-habit.html">+ Log Habit</a>
+        <a href="view-habits.html">View Records</a>
+        <a href="analytics.html" class="active">Analytics &amp; Leaderboard</a>
+        <a href="profile.html">Profile &amp; Rewards</a>
+        <a href="login.html" class="btn btn-outline" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">Switch / Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="page-heading">
+      <h1>Campus Sustainability Analytics Dashboard</h1>
+      <p>Phase 4: Aggregated Metrics, Campus Impact, &amp; Champions Leaderboard with Appreciation Rewards</p>
+    </div>
+
+    <!-- Aggregated KPI Stats Grid (Phase 4 Aggregations) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-content">
+          <h3 id="statTotalEntries">...</h3>
+          <p>Total Habits Logged</p>
+        </div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="stat-content">
+          <h3 id="statTotalCo2">...</h3>
+          <p>CO<sub>2</sub> Saved (kg)</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-content">
+          <h3 id="statTotalPoints">...</h3>
+          <p>Total Green Points</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-content">
+          <h3 id="statTotalStudents">...</h3>
+          <p>Participating Students</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-content">
+          <h3 id="statAvgPoints">...</h3>
+          <p>Average Points / Student</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-content">
+          <h3 id="statTopActivity" class="text-truncate">...</h3>
+          <p>Top Campus Activity</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 Column: Category Breakdown & Ecological Equivalents -->
+    <div class="grid-2-col">
+
+      <!-- Category Breakdown Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Habit Category Breakdown</h2>
+          <span class="text-muted" style="font-size: 0.85rem;">Volume &amp; % Distribution</span>
+        </div>
+        <div id="categoryContainer" class="category-breakdown-list">
+          <p style="color: #64748b;">Computing distribution...</p>
+        </div>
+      </div>
+
+      <!-- Real-world Impact Equivalents Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Campus Environmental Equivalents</h2>
+          <span class="text-muted" style="font-size: 0.85rem;">Converted Real-World Impact</span>
+        </div>
+        <div class="impact-equivalents">
+          <div class="equiv-item">
+            <div>
+              <h4 id="equivTrees">0 Trees Worth</h4>
+              <p>Equivalent annual carbon dioxide absorbed by urban trees.</p>
+            </div>
+          </div>
+          <div class="equiv-item">
+            <div>
+              <h4 id="equivKm">0 km Driving Avoided</h4>
+              <p>Tailpipe vehicle emissions avoided through campus green mobility.</p>
+            </div>
+          </div>
+          <div class="equiv-item">
+            <div>
+              <h4 id="equivBottles">0 Plastic Bottles</h4>
+              <p>Single-use 500ml beverage bottles diverted from campus bins.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Leaderboard Table Card with Rewards of Appreciation -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>🏆 Campus Green Champions Leaderboard</h2>
+          <p style="font-size: 0.85rem; color: #64748b;">Top contributors ranked by total points &bull; Official Reward Certificates awarded</p>
+        </div>
+        <a href="log-habit.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.4rem 0.9rem;">+ Join the Leaderboard</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Student Name</th>
+              <th>Roll Number</th>
+              <th>Habits Logged</th>
+              <th>Total CO<sub>2</sub> Saved</th>
+              <th>Cumulative Points</th>
+              <th>Reward of Appreciation</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem;">Loading leaderboard...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Campus Green Habit Tracker &bull; Phase 4 &bull; Data Aggregations &amp; Final Integration</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    async function fetchAnalytics() {
+      try {
+        const resp = await fetch("analytics?format=json");
+        if (!resp.ok) throw new Error("Server response error");
+        const data = await resp.json();
+
+        // Update KPIs
+        document.getElementById("statTotalEntries").textContent = data.totalEntries;
+        document.getElementById("statTotalCo2").textContent = data.totalCo2SavedKg.toFixed(2) + " kg";
+        document.getElementById("statTotalPoints").textContent = data.totalPoints;
+        document.getElementById("statTotalStudents").textContent = data.totalStudents;
+        document.getElementById("statAvgPoints").textContent = data.avgPointsPerStudent.toFixed(1);
+        document.getElementById("statTopActivity").textContent = data.mostPopularActivity || "None";
+
+        // Update Equivalents
+        const co2 = data.totalCo2SavedKg;
+        const trees = (co2 / 21.0).toFixed(2);
+        const carKm = (co2 / 0.19).toFixed(1);
+        const bottles = Math.round(co2 * 12.5);
+        document.getElementById("equivTrees").textContent = `${trees} Trees Equivalent`;
+        document.getElementById("equivKm").textContent = `${carKm} km Driving Avoided`;
+        document.getElementById("equivBottles").textContent = `~${bottles} Plastic Bottles Saved`;
+
+        // Update Categories
+        const catBox = document.getElementById("categoryContainer");
+        catBox.innerHTML = "";
+        const total = data.totalEntries || 1;
+        const catEntries = Object.entries(data.categories || {});
+        if (data.totalEntries === 0 || catEntries.length === 0) {
+          catBox.innerHTML = '<p style="color: #64748b; padding: 1.5rem 0; text-align: center;">No habits logged yet. <a href="log-habit.html">Log a green habit</a> to see category breakdown.</p>';
+        } else {
+          for (const [cat, count] of catEntries) {
+            const pct = Math.round((count / total) * 100);
+            catBox.innerHTML += `
+              <div class="breakdown-item">
+                <div class="breakdown-label">
+                  <span><strong>${cat}</strong></span>
+                  <span>${count} records (${pct}%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        // Update Leaderboard (Check Admin authorization and Student certificate status)
+        let isAdminSession = false;
+        let currentUserRoll = "";
+        let currentCertStatus = "NONE";
+        try {
+          const sResp = await fetch("session");
+          if (sResp.ok) {
+            const sData = await sResp.json();
+            isAdminSession = sData.loggedIn && (sData.isAdmin || sData.role === "ADMIN");
+            currentUserRoll = sData.loggedIn && sData.rollNumber ? sData.rollNumber.toUpperCase() : "";
+            currentCertStatus = sData.certStatus || "NONE";
+          }
+        } catch (e) {}
+
+        const leadBox = document.getElementById("leaderboardBody");
+        leadBox.innerHTML = "";
+        if (!data.leaderboard || data.leaderboard.length === 0) {
+          leadBox.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2.5rem; color: #64748b;">
+                <p style="font-size: 1.05rem; margin-bottom: 0.5rem;">No students on the leaderboard yet.</p>
+                <a href="log-habit.html" class="btn btn-primary btn-sm">+ Log a Green Habit to Rank #1</a>
+              </td>
+            </tr>
+          `;
+        } else {
+          data.leaderboard.forEach((st, idx) => {
+            const medals = ["🥇 1st", "🥈 2nd", "🥉 3rd"];
+            const rankText = idx < 3 ? medals[idx] : `#${idx + 1}`;
+
+            // Determine Reward of appreciation badge
+            let awardBadge = "";
+            if (st.totalPoints >= 200) {
+              awardBadge = `<span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">🥇 Gold Champion</span>`;
+            } else if (st.totalPoints >= 100) {
+              awardBadge = `<span style="background: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">🥈 Silver Guardian</span>`;
+            } else if (st.totalPoints >= 50) {
+              awardBadge = `<span style="background: #ffedd5; color: #9a3412; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">🥉 Bronze Pioneer</span>`;
+            } else {
+              awardBadge = `<span style="background: #ecfdf5; color: #065f46; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">🌱 Eco Advocate</span>`;
+            }
+
+            const certUrl = `certificate.html?name=${encodeURIComponent(st.studentName)}&roll=${encodeURIComponent(st.rollNumber)}&points=${st.totalPoints}&co2=${st.co2SavedKg.toFixed(2)}&count=${st.habitCount}`;
+
+            const isSelf = currentUserRoll && st.rollNumber && st.rollNumber.toUpperCase() === currentUserRoll;
+
+            let certBtnHtml = "";
+            if (isAdminSession) {
+              certBtnHtml = `<a href="${certUrl}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; text-decoration: none; color: #047857; border-color: #10b981; font-weight: 600;" title="Download Certificate (Admin Authorized)">📥 Download Cert</a>`;
+            } else if (isSelf) {
+              // Current student user's own row
+              if (currentCertStatus === "APPROVED") {
+                certBtnHtml = `<a href="${certUrl}" class="btn btn-primary" style="font-size: 0.75rem; padding: 0.2rem 0.55rem; text-decoration: none; background: #047857; border-color: #047857; color: white; font-weight: 700; box-shadow: 0 2px 6px rgba(4,120,87,0.3);" title="1-Time Access Granted! Click to view and download your Certificate">📜 Download Cert (Approved)</a>`;
+              } else if (currentCertStatus === "PENDING") {
+                certBtnHtml = `<button type="button" class="btn btn-outline" disabled style="font-size: 0.75rem; padding: 0.2rem 0.55rem; color: #b45309; border-color: #f59e0b; background: #fffbeb; cursor: wait;" title="Your certificate access request is currently pending Administrator approval">⏳ Request Pending</button>`;
+              } else {
+                certBtnHtml = `<button type="button" class="btn btn-primary" onclick="requestCertAccess('${escapeForJs(st.rollNumber)}', '${escapeForJs(st.studentName)}')" style="font-size: 0.75rem; padding: 0.2rem 0.55rem; background: #2563eb; border-color: #2563eb; color: white; font-weight: 600;" title="Request 1-time certificate generation access from the Administrator">📩 Request Admin</button>`;
+              }
+            } else {
+              // Other students' rows
+              certBtnHtml = `<span class="btn btn-outline" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; color: #94a3b8; border-color: #e2e8f0; cursor: not-allowed;" title="Certificate download restricted to Administrators">🔒 Cert (Admin Only)</span>`;
+            }
+
+            leadBox.innerHTML += `
+              <tr>
+                <td><strong>${rankText}</strong></td>
+                <td><strong>${st.studentName}</strong></td>
+                <td><code>${st.rollNumber}</code></td>
+                <td>${st.habitCount}</td>
+                <td><span class="metric-badge co2-badge">-${st.co2SavedKg.toFixed(2)} kg</span></td>
+                <td><span class="metric-badge point-badge">+${st.totalPoints} pts</span></td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    ${awardBadge}
+                    ${certBtnHtml}
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+        }
+
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function requestCertAccess(roll, name) {
+      if (!confirm(`Submit a request to the Administrator to access and generate your official Certificate of Appreciation?`)) {
+        return;
+      }
+      try {
+        const resp = await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "request_cert_access",
+            rollNumber: roll,
+            studentName: name
+          })
+        });
+        const res = await resp.json();
+        if (res.success) {
+          alert("✅ Request Submitted Successfully!\nYour request has been forwarded to the Administrator. Once approved, you will be granted 1-time access to view and print your certificate.");
+          fetchAnalytics();
+        } else {
+          alert("Notice: " + (res.message || "Failed to submit request."));
+        }
+      } catch (err) {
+        alert("Error sending request: " + err.message);
+      }
+    }
+
+    function escapeForJs(str) {
+      if (!str) return "";
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "\\\"");
+    }
+
+    fetchAnalytics();
+  </script>
+</body>
+</html>

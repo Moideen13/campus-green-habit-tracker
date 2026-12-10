@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Authentication - Campus Green Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="login.html" class="brand">Campus Green Habit Tracker</a>
+      <nav class="nav-links" id="loginNavLinks">
+        <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;">🔒 Authentication Gateway</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div id="statusAlert" style="display: none;"></div>
+
+    <!-- Active Session Banner (if already logged in) -->
+    <div id="alreadyLoggedInBanner" style="display: none; background: #ecfdf5; border: 2px solid #a7f3d0; border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 2rem; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-sm);">
+      <div>
+        <div style="font-weight: 700; color: #065f46; font-size: 1.05rem;" id="alreadyLoggedInTitle">Active Login Session Detected</div>
+        <p style="font-size: 0.88rem; color: #047857; margin: 0.25rem 0 0 0;" id="alreadyLoggedInDesc">You are currently authenticated.</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <a href="index.html" id="proceedBtn" class="btn btn-primary" style="padding: 0.6rem 1.1rem; font-size: 0.9rem;">
+          Continue to Tracker &rarr;
+        </a>
+        <form method="POST" action="session" style="display: inline; margin: 0;">
+          <input type="hidden" name="action" value="logout">
+          <button type="submit" class="btn btn-outline" style="padding: 0.6rem 1rem; font-size: 0.9rem; border-color: #fca5a5; color: #991b1b;">
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="page-heading">
+      <h1>Account Access &amp; Authentication</h1>
+      <p>Secure Student User Login &bull; Administrator Monitoring &amp; Password Management</p>
+    </div>
+
+    <div class="auth-wrapper">
+
+      <!-- Navigation Tabs for User vs Admin -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="userTabBtn" onclick="switchTab('user')">
+          <span>🎓 Student / User Login</span>
+        </button>
+        <button type="button" class="auth-tab-btn admin-tab" id="adminTabBtn" onclick="switchTab('admin')">
+          <span>🛡️ Administrator Portal</span>
+        </button>
+      </div>
+
+      <!-- Card Container -->
+      <div class="auth-card">
+
+        <!-- USER / STUDENT LOGIN FORM -->
+        <div id="userLoginForm">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+              <h2 style="font-size: 1.35rem; color: #0f172a;">Student Login &amp; Registration</h2>
+              <p style="font-size: 0.85rem; color: #64748b;">Enter your Name, Student ID, Contact details, and Password</p>
+            </div>
+            <span class="role-badge-user">User Role</span>
+          </div>
+
+          <form method="POST" action="session" autocomplete="off" id="studentLoginForm" novalidate>
+            <input type="hidden" name="action" value="user_login">
+
+            <!-- 1. Student Full Name -->
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="studentName">Student Full Name *</label>
+              <input type="text" id="studentName" name="studentName" placeholder="Enter student name" autocomplete="off" required>
+            </div>
+
+            <!-- 2. Student / Roll ID -->
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="rollNumber">Roll / Student ID *</label>
+              <input type="text" id="rollNumber" name="rollNumber" placeholder="Enter student / roll ID" autocomplete="off" required>
+            </div>
+
+            <!-- 3. Student Contact (Email or Mobile) -->
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="studentContact">Contact (Email or Mobile No.) *</label>
+              <input type="text" id="studentContact" name="contact" placeholder="Enter email or contact number" autocomplete="off" required>
+            </div>
+
+            <!-- 4. Password -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label for="studentPassword">Account Password *</label>
+              <input type="password" id="studentPassword" name="password" placeholder="Enter password" autocomplete="new-password" required>
+              <span class="text-muted" style="font-size: 0.78rem; display: block; margin-top: 0.25rem;">
+                First time logging in? Your password and contact will be registered to your Student ID automatically.
+              </span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 1rem;">
+              Log In as Student &rarr;
+            </button>
+          </form>
+        </div>
+
+        <!-- ADMINISTRATOR LOGIN & CHANGE PASSWORD FORM -->
+        <div id="adminLoginForm" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+              <h2 style="font-size: 1.35rem; color: #991b1b;">Administrator Portal</h2>
+              <p style="font-size: 0.85rem; color: #64748b;">Full monitoring authority, database audit, and password settings</p>
+            </div>
+            <span class="role-badge-admin">Admin Role</span>
+          </div>
+
+          <!-- Main Admin Login Form -->
+          <form method="POST" action="session" id="adminAuthForm" autocomplete="off">
+            <input type="hidden" name="action" value="admin_login">
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="adminUsername">Admin Username *</label>
+              <input type="text" id="adminUsername" name="username" placeholder="Enter admin username" autocomplete="off" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label for="adminPassword">Admin Password *</label>
+              <input type="password" id="adminPassword" name="password" placeholder="Enter admin password" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 0.8rem; font-size: 1rem; background: #991b1b; border-color: #991b1b;">
+              Log In to Admin Monitoring Console &rarr;
+            </button>
+          </form>
+
+          <!-- CHANGE ADMIN PASSWORD SECTION (When switched to Admin) -->
+          <div style="margin-top: 1.5rem; border-top: 2px dashed #fecaca; padding-top: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 1.05rem; color: #7f1d1d; display: flex; align-items: center; gap: 0.4rem;">
+                <span>🔑 Change Admin Password</span>
+              </h3>
+              <button type="button" class="btn btn-outline" id="toggleChangePassBtn" onclick="toggleChangePass()" style="font-size: 0.78rem; padding: 0.3rem 0.65rem; color: #991b1b; border-color: #fca5a5;">
+                Show Form
+              </button>
+            </div>
+            <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 1rem;">
+              Verify your current admin password to set a new persistent password in the database.
+            </p>
+
+            <div id="changePasswordPanel" style="display: none; background: #fffdfa; border: 1px solid #fde68a; border-radius: 8px; padding: 1.25rem;">
+              <form method="POST" action="session" id="changePassForm">
+                <input type="hidden" name="action" value="change_admin_password">
+
+                <div class="form-group" style="margin-bottom: 0.85rem;">
+                  <label for="currentPassword">Current Password *</label>
+                  <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter current admin password" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0.85rem;">
+                  <label for="newPassword">New Password *</label>
+                  <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                  <label for="confirmPassword">Confirm New Password *</label>
+                  <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-type new password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; background: #b45309; border-color: #b45309; padding: 0.65rem;">
+                  ✓ Verify Current &amp; Update to New Password
+                </button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Role Permissions Comparison Table -->
+        <div class="role-compare-box">
+          <h4>Permission Comparison:</h4>
+          <ul>
+            <li>
+              <span class="role-badge-user" style="padding: 0.15rem 0.4rem; font-size: 0.7rem;">User</span>
+              <span>Can record habits (name &amp; ID auto-filled) and view records (Read-Only)</span>
+            </li>
+            <li>
+              <span class="role-badge-admin" style="padding: 0.15rem 0.4rem; font-size: 0.7rem;">Admin</span>
+              <span>Full monitoring access: delete invalid records, export audits, change password</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Campus Green Habit Tracker &bull; Student Password Authentication &bull; Admin Password Management</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    function switchTab(tab) {
+      const userBtn = document.getElementById("userTabBtn");
+      const adminBtn = document.getElementById("adminTabBtn");
+      const userForm = document.getElementById("userLoginForm");
+      const adminForm = document.getElementById("adminLoginForm");
+
+      if (tab === "admin") {
+        userBtn.classList.remove("active");
+        adminBtn.classList.add("active");
+        userForm.style.display = "none";
+        adminForm.style.display = "block";
+      } else {
+        adminBtn.classList.remove("active");
+        userBtn.classList.add("active");
+        adminForm.style.display = "none";
+        userForm.style.display = "block";
+      }
+    }
+
+    function toggleChangePass() {
+      const panel = document.getElementById("changePasswordPanel");
+      const btn = document.getElementById("toggleChangePassBtn");
+      if (panel.style.display === "none") {
+        panel.style.display = "block";
+        btn.textContent = "Hide Form";
+      } else {
+        panel.style.display = "none";
+        btn.textContent = "Show Form";
+      }
+    }
+
+
+
+    // Check if user is already logged in and update UI
+    async function checkActiveLogin() {
+      try {
+        const resp = await fetch("session");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data.loggedIn) {
+          const banner = document.getElementById("alreadyLoggedInBanner");
+          const title = document.getElementById("alreadyLoggedInTitle");
+          const desc = document.getElementById("alreadyLoggedInDesc");
+          const proceed = document.getElementById("proceedBtn");
+          const navLinks = document.getElementById("loginNavLinks");
+
+          if (banner && title && desc) {
+            title.textContent = `Signed in as ${data.studentName} (${data.role === 'ADMIN' ? 'Administrator' : data.rollNumber})`;
+            desc.textContent = data.role === 'ADMIN' 
+              ? 'You have active elevated administrative access.' 
+              : `Logged Habits: ${data.sessionCount} | Total Points: ${data.sessionPoints} pts`;
+            proceed.href = data.role === 'ADMIN' ? 'admin.html' : 'index.html';
+            proceed.textContent = data.role === 'ADMIN' ? 'Open Admin Console \u2192' : 'Open Dashboard & Habits \u2192';
+            banner.style.display = "flex";
+          }
+
+          if (navLinks) {
+            navLinks.innerHTML = `
+              <a href="index.html">Home</a>
+              <a href="log-habit.html">+ Log Habit</a>
+              <a href="view-habits.html">View Records</a>
+              <a href="analytics.html">Analytics</a>
+              <a href="profile.html">Profile</a>
+              ${data.role === 'ADMIN' ? '<a href="admin.html" style="color:#991b1b; font-weight:700;">Admin Console</a>' : ''}
+              <form method="POST" action="session" style="display:inline; margin:0;">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.8rem; border-color:#fca5a5; color:#991b1b;">Logout</button>
+              </form>
+            `;
+          }
+        }
+      } catch (err) {
+        console.log("Session probe error:", err);
+      }
+    }
+    checkActiveLogin();
+
+    // Check URL parameters for tab, success, or error alerts
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("tab") === "admin") {
+      switchTab("admin");
+      // If error or success came from changing password, expand the password change panel
+      if (window.location.search.includes("password")) {
+        toggleChangePass();
+      }
+    }
+
+    const alertBox = document.getElementById("statusAlert");
+    if (alertBox) {
+      if (urlParams.has("error")) {
+        alertBox.className = "alert alert-error";
+        alertBox.innerHTML = `<strong>Notice:</strong> ${decodeURIComponent(urlParams.get("error"))}`;
+        alertBox.style.display = "flex";
+      } else if (urlParams.has("success")) {
+        alertBox.className = "alert alert-success";
+        alertBox.innerHTML = `<strong>Success:</strong> ${decodeURIComponent(urlParams.get("success"))}`;
+        alertBox.style.display = "flex";
+      } else if (urlParams.has("loggedOut")) {
+        alertBox.className = "alert alert-success";
+        alertBox.innerHTML = "You have been logged out successfully. Sign in again to continue.";
+        alertBox.style.display = "flex";
+      }
+    }
+
+    // =========================================================================
+    // Real-Time Student Form Validation (Name, Roll, Contact, Password)
+    // =========================================================================
+    (function setupLoginFormValidation() {
+      const form = document.getElementById("studentLoginForm");
+      if (!form) return;
+
+      const nameInput = document.getElementById("studentName");
+      const rollInput = document.getElementById("rollNumber");
+      const contactInput = document.getElementById("studentContact");
+      const passwordInput = document.getElementById("studentPassword");
+
+      // 1. Name: only alphabets (letters and spaces)
+      function validateName(val) {
+        val = (val || "").trim();
+        if (!val) {
+          return { valid: false, msg: "Name is required." };
+        }
+        if (!/^[A-Za-z\s]+$/.test(val)) {
+          return { valid: false, msg: "Name should contain only alphabets." };
+        }
+        return { valid: true };
+      }
+
+      // 2. Roll number: must contain both letters and numbers
+      function validateRoll(val) {
+        val = (val || "").trim();
+        if (!val) {
+          return { valid: false, msg: "Roll number is required." };
+        }
+        const hasLetters = /[A-Za-z]/.test(val);
+        const hasNumbers = /[0-9]/.test(val);
+        const isAlphaNum = /^[A-Za-z0-9\-]+$/.test(val);
+        if (!isAlphaNum || !hasLetters || !hasNumbers) {
+          return { valid: false, msg: "Roll number should contain numbers and alphabets." };
+        }
+        return { valid: true };
+      }
+
+      // 3. Contact: numbers only, or if email it must end with @gmail.com
+      function validateContact(val) {
+        val = (val || "").trim();
+        if (!val) {
+          return { valid: false, msg: "Contact is required." };
+        }
+        // Check if only digits
+        if (/^[0-9]+$/.test(val)) {
+          return { valid: true };
+        }
+        // Check if email format
+        if (val.includes("@") || /[A-Za-z]/.test(val)) {
+          if (/^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(val)) {
+            return { valid: true };
+          } else {
+            return { valid: false, msg: "Email must end with @gmail.com." };
+          }
+        }
+        return { valid: false, msg: "Contact should contain only numbers or end with @gmail.com." };
+      }
+
+      // 4. Password: must contain at least 8 characters
+      function validatePassword(val) {
+        val = val || "";
+        if (!val) {
+          return { valid: false, msg: "Password is required." };
+        }
+        if (val.length < 8) {
+          return { valid: false, msg: "Password must be at least 8 characters." };
+        }
+        return { valid: true };
+      }
+
+      function showFieldError(input, msg) {
+        input.classList.add("input-error");
+        const parent = input.parentElement;
+        let existing = parent.querySelector(".field-error-msg");
+        if (!existing) {
+          existing = document.createElement("div");
+          existing.className = "field-error-msg";
+          parent.appendChild(existing);
+        }
+        existing.innerHTML = `<span class="error-icon">⚠</span> <span>${msg}</span>`;
+      }
+
+      function clearFieldError(input) {
+        input.classList.remove("input-error");
+        const parent = input.parentElement;
+        const existing = parent.querySelector(".field-error-msg");
+        if (existing) {
+          existing.remove();
+        }
+      }
+
+      const fieldList = [
+        { el: nameInput, validator: validateName },
+        { el: rollInput, validator: validateRoll },
+        { el: contactInput, validator: validateContact },
+        { el: passwordInput, validator: validatePassword }
+      ];
+
+      fieldList.forEach(({ el, validator }) => {
+        if (!el) return;
+
+        // Validation on blur (when leaving input)
+        el.addEventListener("blur", function () {
+          const res = validator(el.value);
+          if (!res.valid) {
+            showFieldError(el, res.msg);
+          } else {
+            clearFieldError(el);
+          }
+        });
+
+        // Clear error as user types
+        el.addEventListener("input", function () {
+          const res = validator(el.value);
+          if (res.valid) {
+            clearFieldError(el);
+          } else {
+            // If already showing error, update message
+            const parent = el.parentElement;
+            if (parent.querySelector(".field-error-msg")) {
+              showFieldError(el, res.msg);
+            }
+          }
+        });
+      });
+
+      // Final submission check
+      form.addEventListener("submit", function (e) {
+        let isFormValid = true;
+        let firstInvalid = null;
+
+        fieldList.forEach(({ el, validator }) => {
+          if (!el) return;
+          const res = validator(el.value);
+          if (!res.valid) {
+            showFieldError(el, res.msg);
+            isFormValid = false;
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            clearFieldError(el);
+          }
+        });
+
+        if (!isFormValid) {
+          e.preventDefault();
+          if (firstInvalid) {
+            firstInvalid.focus();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

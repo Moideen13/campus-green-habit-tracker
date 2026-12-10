@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://java.sun.com/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee
+                             http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
+         version="2.5">
+
+    <display-name>Campus Green Habit Tracker</display-name>
+    <description>
+        Web Technology Academic Course Project
+        Covers CLO1 (Phase 1), CLO2 (Phase 2), and CLO3 (Phase 3 &amp; Phase 4)
+    </description>
+
+    <!-- Phase 2: Habit Logger Servlet (HTTP POST/GET Data Flow) -->
+    <servlet>
+        <servlet-name>HabitLoggerServlet</servlet-name>
+        <servlet-class>com.campusgreen.servlet.HabitLoggerServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>HabitLoggerServlet</servlet-name>
+        <url-pattern>/log-habit</url-pattern>
+    </servlet-mapping>
+
+    <!-- Phase 3 & Phase 4: Dynamic Habit View & Data Filtering Servlet -->
+    <servlet>
+        <servlet-name>HabitViewServlet</servlet-name>
+        <servlet-class>com.campusgreen.servlet.HabitViewServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>HabitViewServlet</servlet-name>
+        <url-pattern>/view-habits</url-pattern>
+    </servlet-mapping>
+
+    <!-- Phase 4: Aggregated Analytics & Leaderboard Processing Servlet -->
+    <servlet>
+        <servlet-name>HabitAnalyticsServlet</servlet-name>
+        <servlet-class>com.campusgreen.servlet.HabitAnalyticsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>HabitAnalyticsServlet</servlet-name>
+        <url-pattern>/analytics</url-pattern>
+    </servlet-mapping>
+
+    <!-- Phase 3: Session State Management Servlet -->
+    <servlet>
+        <servlet-name>SessionServlet</servlet-name>
+        <servlet-class>com.campusgreen.servlet.SessionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SessionServlet</servlet-name>
+        <url-pattern>/session</url-pattern>
+    </servlet-mapping>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+        <welcome-file>login.html</welcome-file>
+    </welcome-file-list>
+
+    <mime-mapping>
+        <extension>html</extension>
+        <mime-type>text/html;charset=UTF-8</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>htm</extension>
+        <mime-type>text/html;charset=UTF-8</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>css</extension>
+        <mime-type>text/css;charset=UTF-8</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>js</extension>
+        <mime-type>application/javascript;charset=UTF-8</mime-type>
+    </mime-mapping>
+
+</web-app>

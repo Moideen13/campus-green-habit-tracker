@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate of Environmental Appreciation - Campus Green Initiative</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-auth-card {
+      max-width: 650px;
+      margin: 3.5rem auto;
+      background: white;
+      border: 2px solid #fecaca;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    @media print {
+      .admin-auth-card {
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body style="background: #f1f5f9; padding-bottom: 3rem;">
+
+  <!-- Checking Authorization Loading State -->
+  <div id="certLoadingState" style="max-width: 600px; margin: 4rem auto; text-align: center; color: #64748b;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+    <p style="font-size: 1.1rem; font-weight: 600;">Verifying Authorization &amp; Access Privileges...</p>
+    <p style="font-size: 0.85rem; color: #94a3b8;">Checking Administrator credentials or student one-time access permission...</p>
+  </div>
+
+  <!-- Access Denied / Request Access Card -->
+  <div id="certAccessDenied" class="admin-auth-card" style="display: none;">
+    <div style="font-size: 3.2rem; margin-bottom: 0.75rem;" id="accessCardIcon">🛡️</div>
+    <span class="role-badge-admin" id="accessBadge" style="font-size: 0.78rem; padding: 4px 10px; display: inline-block; margin-bottom: 0.75rem;">
+      ADMINISTRATOR AUTHORIZATION REQUIRED
+    </span>
+    <h2 style="color: #991b1b; font-size: 1.45rem; margin-bottom: 0.75rem;" id="accessCardTitle">
+      Certificate Access Restricted
+    </h2>
+    <p style="color: #475569; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.75rem;" id="accessCardDesc">
+      Official Certificates of Appreciation are issued under Administrative authority. If you are an active student, you can request 1-time access from the Administrator.
+    </p>
+    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;" id="accessCardActions">
+      <a href="login.html?tab=admin" class="btn btn-primary" style="background: #991b1b; border-color: #991b1b; font-weight: 700;">
+        🛡️ Log In as Administrator &rarr;
+      </a>
+      <a href="analytics.html" class="btn btn-outline">
+        📊 View Leaderboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Single-Use Active Notice (Shown for Approved Student) -->
+  <div id="oneTimeNotice" class="cert-no-print" style="display: none; max-width: 800px; margin: 1.5rem auto 0 auto; background: #ecfdf5; border: 2px solid #a7f3d0; border-radius: 8px; padding: 0.85rem 1.25rem; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; box-shadow: 0 4px 12px rgba(6,95,70,0.06);">
+    <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <span style="font-size: 1.4rem;">✨</span>
+      <div>
+        <strong style="color: #065f46; font-size: 0.95rem;">1-Time Access Granted by Administrator</strong>
+        <p style="margin: 0; font-size: 0.82rem; color: #047857;">
+          You are currently authorized to view, print, or save your official certificate as PDF. Once used, subsequent generations will require a new request.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print & Navigation Toolbar -->
+  <div id="certToolbar" class="cert-no-print" style="display: none; max-width: 800px; margin: 1rem auto 0 auto; justify-content: space-between; align-items: center; padding: 0 1rem; flex-wrap: wrap; gap: 0.75rem;">
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+      <a href="analytics.html" class="btn btn-outline">&larr; Back to Leaderboard</a>
+      <a href="profile.html" class="btn btn-outline">Profile &amp; Rewards</a>
+    </div>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <span id="toolbarAuthBadge" class="role-badge-admin" style="font-size: 0.78rem; padding: 4px 10px;">
+        🛡️ Admin Authorized
+      </span>
+      <button type="button" class="btn btn-primary" onclick="downloadCertificate()" style="box-shadow: 0 4px 12px rgba(16,185,129,0.3); background: #047857; border-color: #047857; font-weight: 700;">
+        🖨️ Print / Save PDF Certificate
+      </button>
+    </div>
+  </div>
+
+  <!-- The Official Certificate Container (Only shown when Admin Authorized) -->
+  <div class="certificate-container" id="certificateNode" style="display: none;">
+    <div class="cert-corner-decor cert-corner-tl"></div>
+    <div class="cert-corner-decor cert-corner-tr"></div>
+    <div class="cert-corner-decor cert-corner-bl"></div>
+    <div class="cert-corner-decor cert-corner-br"></div>
+
+    <div class="cert-header">
+      <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🌱</div>
+      <h1>Certificate of Appreciation</h1>
+      <h3 id="certAwardTier">Campus Green Sustainability Excellence Award</h3>
+    </div>
+
+    <div class="cert-recipient">
+      <p>This award of appreciation is proudly presented to</p>
+      <div class="cert-recipient-name" id="certStudentName">Distinguished Student</div>
+      <p style="font-family: monospace; font-size: 1.05rem; font-weight: 700; color: #475569; margin-top: 0.25rem;" id="certRollNumber">
+        ID: 22CS101
+      </p>
+    </div>
+
+    <div class="cert-body">
+      In recognition of outstanding dedication to campus environmental stewardship, active conservation of university resources, and verifiable contributions toward carbon emission reductions through daily eco-friendly habits.
+    </div>
+
+    <!-- Verified Stats Row -->
+    <div class="cert-stats-row">
+      <div class="cert-stat-item">
+        <h4 id="certPoints">+0 pts</h4>
+        <span>Green Points Earned</span>
+      </div>
+      <div class="cert-stat-item">
+        <h4 id="certCo2">-0.00 kg</h4>
+        <span>CO<sub>2</sub> Avoided</span>
+      </div>
+      <div class="cert-stat-item">
+        <h4 id="certHabits">0</h4>
+        <span>Habits Logged</span>
+      </div>
+    </div>
+
+    <!-- Signatures and Official Seal -->
+    <div class="cert-footer">
+      <div class="cert-signature-line">
+        <div style="font-family: Georgia, serif; font-style: italic; font-size: 1.15rem; color: #047857;">Dr. Elena Vance</div>
+        Director, Campus Sustainability
+      </div>
+
+      <div class="cert-seal">
+        <span>CAMPUS</span>
+        <span style="font-size: 0.9rem;">GREEN</span>
+        <span>SEAL</span>
+      </div>
+
+      <div class="cert-signature-line">
+        <div id="certDate" style="font-family: Georgia, serif; font-size: 1rem; color: #047857;">October 2026</div>
+        Chair, Environmental Committee
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let isAuthorized = false;
+    let isStudentSingleUse = false;
+    let currentUserSession = null;
+    let targetRoll = "";
+    let targetName = "";
+
+    async function initCertificatePage() {
+      const loading = document.getElementById("certLoadingState");
+      const accessDenied = document.getElementById("certAccessDenied");
+      const toolbar = document.getElementById("certToolbar");
+      const certNode = document.getElementById("certificateNode");
+      const oneTimeNotice = document.getElementById("oneTimeNotice");
+      const authBadge = document.getElementById("toolbarAuthBadge");
+
+      const params = new URLSearchParams(window.location.search);
+      targetRoll = (params.get("roll") || "").trim();
+      targetName = (params.get("name") || "").trim();
+
+      try {
+        const resp = await fetch("session");
+        if (resp.ok) {
+          currentUserSession = await resp.json();
+        }
+      } catch (e) {
+        console.error("Session verification failed:", e);
+      }
+
+      loading.style.display = "none";
+
+      if (!currentUserSession || !currentUserSession.loggedIn) {
+        showAccessCard(
+          "🔒",
+          "AUTHENTICATION REQUIRED",
+          "Login Required to View Certificates",
+          "Please log in to your student or administrator account to access certificates.",
+          `<a href="index.html" class="btn btn-primary">Go to Login Gateway &rarr;</a>`
+        );
+        return;
+      }
+
+      const isAdmin = currentUserSession.isAdmin || currentUserSession.role === "ADMIN";
+      const userRoll = (currentUserSession.rollNumber || "").toUpperCase();
+      const isSelf = userRoll && (!targetRoll || targetRoll.toUpperCase() === userRoll);
+
+      if (isAdmin) {
+        // Admin has permanent full access
+        isAuthorized = true;
+        isStudentSingleUse = false;
+        accessDenied.style.display = "none";
+        toolbar.style.display = "flex";
+        certNode.style.display = "block";
+        if (oneTimeNotice) oneTimeNotice.style.display = "none";
+        if (authBadge) {
+          authBadge.textContent = "🛡️ Admin Download Authorized";
+          authBadge.className = "role-badge-admin";
+        }
+        loadCertificateData();
+        return;
+      }
+
+      // Not an admin: check student identity and single-use approval status
+      if (!isSelf) {
+        showAccessCard(
+          "🛡️",
+          "ACCESS RESTRICTED",
+          "Cannot Access Other Students' Certificates",
+          `You are logged in as <strong>${currentUserSession.studentName}</strong> (${userRoll}). You can only request and generate certificates for your own account.`,
+          `<a href="analytics.html" class="btn btn-outline">&larr; Back to Leaderboard</a>
+           <a href="certificate.html?roll=${encodeURIComponent(userRoll)}&name=${encodeURIComponent(currentUserSession.studentName)}" class="btn btn-primary">Open My Certificate &rarr;</a>`
+        );
+        return;
+      }
+
+      // It is student's own certificate. Check certificate approval status from server
+      const certStatus = currentUserSession.certStatus || "NONE";
+
+      if (certStatus === "APPROVED") {
+        // Single-use access granted!
+        isAuthorized = true;
+        isStudentSingleUse = true;
+        accessDenied.style.display = "none";
+        toolbar.style.display = "flex";
+        certNode.style.display = "block";
+        if (oneTimeNotice) oneTimeNotice.style.display = "flex";
+        if (authBadge) {
+          authBadge.textContent = "✨ 1-Time Access Approved";
+          authBadge.style.background = "#ecfdf5";
+          authBadge.style.color = "#047857";
+          authBadge.style.borderColor = "#a7f3d0";
+        }
+        loadCertificateData();
+      } else if (certStatus === "PENDING") {
+        showAccessCard(
+          "⏳",
+          "REQUEST PENDING APPROVAL",
+          "Certificate Access Waiting for Admin Review",
+          `Your request for 1-time certificate generation access has been sent to the Administrator and is currently pending review. Once granted by an Administrator, you will be able to view and print your certificate here.`,
+          `<a href="analytics.html" class="btn btn-outline">&larr; Back to Leaderboard</a>
+           <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Refresh Status</button>`
+        );
+      } else if (certStatus === "USED") {
+        showAccessCard(
+          "✔️",
+          "SINGLE-USE ACCESS COMPLETED",
+          "1-Time Certificate Access Has Been Used",
+          `You have already used your one-time access to generate your certificate. To download or print your certificate again, please submit a new request to the Administrator.`,
+          `<a href="analytics.html" class="btn btn-outline">&larr; Back to Leaderboard</a>
+           <button type="button" class="btn btn-primary" onclick="requestAgain('${userRoll}', '${currentUserSession.studentName}')">📩 Request Access Again</button>`
+        );
+      } else {
+        // NONE or REJECTED
+        showAccessCard(
+          "🛡️",
+          "ADMINISTRATOR AUTHORIZATION REQUIRED",
+          "Certificate Access Restricted",
+          `Official Certificates of Appreciation are issued under Administrative authority. As an active student, you can request 1-time access from the Administrator below.`,
+          `<a href="analytics.html" class="btn btn-outline">&larr; Back to Leaderboard</a>
+           <button type="button" class="btn btn-primary" onclick="requestAgain('${userRoll}', '${currentUserSession.studentName}')">📩 Request Admin for Access</button>`
+        );
+      }
+    }
+
+    function showAccessCard(icon, badge, title, desc, actionsHtml) {
+      document.getElementById("accessCardIcon").textContent = icon;
+      document.getElementById("accessBadge").textContent = badge;
+      document.getElementById("accessCardTitle").textContent = title;
+      document.getElementById("accessCardDesc").innerHTML = desc;
+      document.getElementById("accessCardActions").innerHTML = actionsHtml;
+
+      document.getElementById("certAccessDenied").style.display = "block";
+      document.getElementById("certToolbar").style.display = "none";
+      document.getElementById("certificateNode").style.display = "none";
+      if (document.getElementById("oneTimeNotice")) document.getElementById("oneTimeNotice").style.display = "none";
+    }
+
+    async function requestAgain(roll, name) {
+      if (!confirm(`Submit a request to the Administrator for 1-time access to generate your Certificate of Appreciation?`)) {
+        return;
+      }
+      try {
+        const resp = await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "request_cert_access",
+            rollNumber: roll,
+            studentName: name
+          })
+        });
+        const res = await resp.json();
+        if (res.success) {
+          alert("✅ Certificate request submitted to the Administrator! You will be able to download your certificate once granted.");
+          window.location.reload();
+        } else {
+          alert("Notice: " + (res.message || "Failed to submit request."));
+        }
+      } catch (err) {
+        alert("Request error: " + err.message);
+      }
+    }
+
+    async function consumeSingleUse() {
+      if (!isStudentSingleUse || !currentUserSession) return;
+      try {
+        await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "consume_cert_access",
+            rollNumber: currentUserSession.rollNumber
+          })
+        });
+      } catch (e) {
+        console.error("Error consuming token:", e);
+      }
+    }
+
+    function downloadCertificate() {
+      if (!isAuthorized) {
+        alert("Access Denied: You do not have active authorization to download or print certificates.");
+        return;
+      }
+      // If student 1-time access, consume it upon download/print
+      if (isStudentSingleUse) {
+        consumeSingleUse();
+      }
+      window.print();
+    }
+
+    // Intercept print attempts if unauthorized
+    window.addEventListener("beforeprint", function (e) {
+      if (!isAuthorized) {
+        if (e && e.preventDefault) e.preventDefault();
+        alert("Access Restricted: Administrator authorization is required to download or print certificates.");
+      } else if (isStudentSingleUse) {
+        consumeSingleUse();
+      }
+    });
+
+    function loadCertificateData() {
+      const params = new URLSearchParams(window.location.search);
+      let name = params.get("name") || (currentUserSession ? currentUserSession.studentName : "");
+      let roll = params.get("roll") || (currentUserSession ? currentUserSession.rollNumber : "");
+      let points = parseInt(params.get("points") || (currentUserSession ? currentUserSession.sessionPoints : "0"), 10);
+      let co2 = parseFloat(params.get("co2") || "0.0");
+      let count = parseInt(params.get("count") || (currentUserSession ? currentUserSession.sessionCount : "0"), 10);
+
+      // Default fallback
+      name = name || "Campus Eco Champion";
+      roll = roll || "CAMPUS-USER";
+
+      // Determine Award Tier based on points
+      let tier = "Campus Sustainability Participant";
+      if (points >= 500) {
+        tier = "💎 Diamond Earth Hero Award of Appreciation";
+      } else if (points >= 200) {
+        tier = "🥇 Gold Campus Champion Award of Appreciation";
+      } else if (points >= 100) {
+        tier = "🥈 Silver Eco Guardian Award of Appreciation";
+      } else if (points >= 50) {
+        tier = "🥉 Bronze Eco Pioneer Award of Appreciation";
+      } else {
+        tier = "🌟 Green Habit Advocate - Award of Appreciation";
+      }
+
+      document.getElementById("certAwardTier").textContent = tier;
+      document.getElementById("certStudentName").textContent = name;
+      document.getElementById("certRollNumber").textContent = "Student ID: " + roll;
+      document.getElementById("certPoints").textContent = `+${points} pts`;
+      document.getElementById("certCo2").textContent = `-${co2.toFixed(2)} kg`;
+      document.getElementById("certHabits").textContent = count;
+
+      const now = new Date();
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById("certDate").textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    initCertificatePage();
+  </script>
+</body>
+</html>

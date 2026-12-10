@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Monitoring Portal - Campus Green Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" style="border-bottom: 2px solid #ef4444;">
+    <div class="nav-container">
+      <a href="admin.html" class="brand" style="color: #991b1b;">
+        <span style="background: #991b1b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 800;">ADMIN</span>
+        Campus Green Monitoring Console
+      </a>
+      <nav class="nav-links">
+        <a href="admin.html" class="active" style="color: #991b1b; font-weight: 700;">Admin Dashboard</a>
+        <a href="view-habits.html" style="font-weight: 600;">📋 View Records (Delete Access)</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="log-habit.html">+ Log Habit</a>
+        <form method="POST" action="session" style="display: inline;">
+          <input type="hidden" name="action" value="logout">
+          <button type="submit" class="btn btn-outline" style="color: #991b1b; border-color: #fca5a5; padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+            Sign Out
+          </button>
+        </form>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div id="statusAlert" style="display: none;"></div>
+
+    <!-- Admin Banner -->
+    <div class="admin-banner">
+      <div>
+        <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 9999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">
+          🛡️ Elevated Admin Privileges Active
+        </span>
+        <h1 style="margin-top: 0.6rem;">Habit Records Monitoring &amp; Control Center</h1>
+        <p>Comprehensive administrative access to review, audit, verify, and delete submitted campus sustainability entries.</p>
+      </div>
+      <div class="admin-actions-bar">
+        <a href="view-habits.html" class="btn btn-primary" style="background: white; color: #991b1b; border-color: white; font-weight: 700;">
+          📋 Go to View Records Section
+        </a>
+        <a href="certificate.html" class="btn btn-primary" style="background: white; color: #991b1b; border-color: white; font-weight: 700;">
+          📜 Download Certificates
+        </a>
+        <a href="#certRequestsSection" class="btn btn-primary" style="background: #ecfdf5; color: #065f46; border-color: #a7f3d0; font-weight: 700;">
+          📜 Certificate Requests (<span id="topPendingCertBadge">0</span>)
+        </a>
+        <a href="#usersAuditSection" class="btn btn-primary" style="background: #fef2f2; color: #991b1b; border-color: #fca5a5; font-weight: 700;">
+          👥 User Credentials Registry
+        </a>
+        <button type="button" class="btn btn-primary" onclick="exportCSV()" style="background: white; color: #991b1b; border-color: white;">
+          📥 Export CSV
+        </button>
+        <button type="button" class="btn btn-primary" onclick="exportJSON()" style="background: white; color: #991b1b; border-color: white;">
+          📥 Export JSON
+        </button>
+        <button type="button" class="btn btn-outline" onclick="toggleAdminPassBox()" style="background: #fef2f2; color: #991b1b; border-color: #fca5a5;">
+          🔑 Change Password
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Change Password Box -->
+    <div id="adminPassChangeBox" style="display: none; background: white; border: 2px solid #fecaca; border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+      <h3 style="color: #991b1b; font-size: 1.15rem; margin-bottom: 0.5rem;">🔑 Change Administrator Password</h3>
+      <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+        Enter current password to verify identity, then enter your new password to persist in the database.
+      </p>
+      <form id="changeAdminPassForm" onsubmit="submitChangeAdminPassword(event)" autocomplete="off" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: flex-end;">
+        <div class="form-group">
+          <label for="adminCurrPass">Current Password *</label>
+          <input type="password" id="adminCurrPass" placeholder="Enter current admin password" autocomplete="current-password" required>
+        </div>
+        <div class="form-group">
+          <label for="adminNewPass">New Password *</label>
+          <input type="password" id="adminNewPass" placeholder="Enter new password" autocomplete="new-password" required>
+        </div>
+        <div class="form-group">
+          <label for="adminConfPass">Confirm New Password *</label>
+          <input type="password" id="adminConfPass" placeholder="Re-type new password" autocomplete="new-password" required>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="background: #991b1b; border-color: #991b1b; width: 100%;">
+            Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Key Monitoring Metrics -->
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+
+      <div class="admin-kpi-card">
+        <p>Monitored Habits</p>
+        <h3 id="adminTotalRecords">0</h3>
+      </div>
+      <div class="admin-kpi-card" style="border-left-color: #10b981;">
+        <p>Participating Students</p>
+        <h3 id="adminTotalStudents">0</h3>
+      </div>
+      <div class="admin-kpi-card" style="border-left-color: #0f766e;">
+        <p>Total CO<sub>2</sub> Avoided</p>
+        <h3 id="adminTotalCo2">0.00 kg</h3>
+      </div>
+      <div class="admin-kpi-card" style="border-left-color: #f59e0b;">
+        <p>Total Points Awarded</p>
+        <h3 id="adminTotalPoints">0 pts</h3>
+      </div>
+    </div>
+
+    <!-- Monitoring Filter Bar -->
+    <section class="filter-bar-card">
+      <div class="filter-form">
+        <div class="filter-group">
+          <label for="adminCategory">Filter Category:</label>
+          <select id="adminCategory" onchange="loadAdminRecords()">
+            <option value="All">All Categories</option>
+            <option value="Mobility">Mobility</option>
+            <option value="Waste Reduction">Waste Reduction</option>
+            <option value="Energy Conservation">Energy Conservation</option>
+            <option value="Water Conservation">Water Conservation</option>
+            <option value="Green Diet">Green Diet</option>
+          </select>
+        </div>
+
+        <div class="filter-group search-group">
+          <label for="adminSearch">Search Student / Roll / Activity:</label>
+          <input type="text" id="adminSearch" placeholder="Type student name, roll ID or zone..." onkeyup="if(event.key==='Enter') loadAdminRecords()">
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="loadAdminRecords()">Audit Search</button>
+        <button type="button" class="btn btn-text" onclick="resetAdminFilter()">Reset</button>
+      </div>
+    </section>
+
+    <!-- Administrative Monitoring Table -->
+    <section class="card">
+      <div class="card-header" style="border-bottom: 1px solid #fee2e2;">
+        <div>
+          <h2>Monitored Habit Records (<span id="adminTableCount">0</span>)</h2>
+          <p style="font-size: 0.85rem; color: #64748b;">All submissions with administrative delete and audit controls</p>
+        </div>
+        <span class="role-badge-admin">Full Admin Access</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>Date</th>
+              <th>Student &amp; Roll ID</th>
+              <th>Category</th>
+              <th>Activity &amp; Quantity</th>
+              <th>Zone / Notes</th>
+              <th>CO<sub>2</sub> Avoided</th>
+              <th>Points</th>
+              <th>Admin Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody">
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 2.5rem;">Loading records from database...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Certificate Access Requests Management Section -->
+    <section class="card" id="certRequestsSection" style="margin-top: 2.5rem; border: 2px solid #a7f3d0; box-shadow: var(--shadow-md);">
+      <div class="card-header" style="border-bottom: 1px solid #d1fae5; background: #f0fdf4;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <h2 style="color: #065f46;">📜 Student Certificate Access Requests</h2>
+            <span id="certReqCountBadge" style="background: #047857; color: white; padding: 2px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">
+              0 PENDING
+            </span>
+          </div>
+          <p style="font-size: 0.85rem; color: #047857; margin-top: 0.25rem;">
+            Review student requests for Certificate of Appreciation download permission. Approving grants that student 1-time access to view and print their certificate.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="btn btn-outline" onclick="loadCertRequests()" style="color: #047857; border-color: #a7f3d0; background: white; font-size: 0.82rem; padding: 0.35rem 0.75rem;">
+            🔄 Refresh Requests
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter bar for requests -->
+      <div style="padding: 1rem 1.5rem 0.5rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <label for="certReqStatusFilter" style="font-size: 0.85rem; font-weight: 600; color: #065f46;">Filter Status:</label>
+          <select id="certReqStatusFilter" onchange="filterCertRequests()" style="padding: 0.4rem 0.75rem; border: 1px solid #a7f3d0; border-radius: 6px; font-size: 0.85rem;">
+            <option value="ALL">All Requests</option>
+            <option value="PENDING" selected>Pending Review</option>
+            <option value="APPROVED">Approved (Active 1-Time)</option>
+            <option value="USED">Completed (Used)</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        <div style="font-size: 0.85rem; color: #065f46; font-weight: 600;">
+          Total Requests: <span id="certReqTotalCount" style="background: #10b981; color: white; padding: 2px 7px; border-radius: 10px; font-size: 0.78rem;">0</span>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="padding: 1rem 1.5rem 1.5rem 1.5rem;">
+        <table class="data-table" style="width: 100%;">
+          <thead>
+            <tr style="background: #d1fae5; color: #065f46;">
+              <th>Req ID</th>
+              <th>Student Roll ID</th>
+              <th>Student Full Name</th>
+              <th>Contact Details</th>
+              <th>Green Points</th>
+              <th>Requested At</th>
+              <th>Status</th>
+              <th style="text-align: center;">Administrator Action</th>
+            </tr>
+          </thead>
+          <tbody id="certRequestsBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2.5rem; color: #64748b;">Loading certificate access requests...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Registered Users Management & Login Audit Section -->
+    <section class="card" id="usersAuditSection" style="margin-top: 2.5rem; border: 2px solid #fed7aa; box-shadow: var(--shadow-md);">
+      <div class="card-header" style="border-bottom: 1px solid #ffedd5; background: #fffaf5;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <h2 style="color: #9a3412;">👥 Registered Users &amp; Student Credentials Registry</h2>
+            <span style="background: #ea580c; color: white; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">ADMIN AUDIT ONLY</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #7c2d12; margin-top: 0.25rem;">
+            Full information on all users who logged in or registered in the User Section: Full Name, Contact Details, Student ID, Credentials, and Engagement Metrics.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="btn btn-outline" onclick="loadRegisteredUsers()" style="color: #c2410c; border-color: #fdba74; background: white; font-size: 0.82rem; padding: 0.35rem 0.75rem;">
+            🔄 Refresh Users
+          </button>
+        </div>
+      </div>
+
+      <!-- Security Notice -->
+      <div style="margin: 1.25rem 1.5rem 0 1.5rem; background: #fff7ed; border-left: 4px solid #f97316; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.82rem; color: #9a3412;">
+        <strong>🛡️ Privacy &amp; Access Control Notice:</strong> This registry is confidential and accessible by administrators. Student user passwords are strictly protected and masked (••••••••) to maintain user privacy and security.
+      </div>
+
+      <!-- User Search & Filter Bar -->
+      <div style="padding: 1.25rem 1.5rem 0.5rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px;">
+          <input type="text" id="userRegistrySearch" placeholder="🔍 Search by Student Name, Roll ID, or Contact..." onkeyup="filterUsersTable()" style="width: 100%; padding: 0.55rem 0.85rem; border: 1px solid #fed7aa; border-radius: 6px; font-size: 0.88rem;">
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.85rem; color: #7c2d12; font-weight: 600;">
+          <span>Registered Count: <span id="userRegistryCount" style="background: #ea580c; color: white; padding: 2px 7px; border-radius: 10px; font-size: 0.78rem;">0</span></span>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="padding: 1rem 1.5rem 1.5rem 1.5rem;">
+        <table class="data-table" style="width: 100%;">
+          <thead>
+            <tr style="background: #ffedd5; color: #7c2d12;">
+              <th>Student Roll ID</th>
+              <th>Student Full Name</th>
+              <th>Contact (Email / Mobile)</th>
+              <th>Password</th>
+              <th>Registered At</th>
+              <th>Last Login</th>
+              <th>Habits Logged</th>
+              <th>Points Earned</th>
+            </tr>
+          </thead>
+          <tbody id="userRegistryBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2.5rem; color: #64748b;">Loading registered user records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Campus Green Habit Tracker &bull; Administrator Security &amp; Monitoring Console</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    let globalHabits = [];
+
+    async function checkAdminAuth() {
+      try {
+        const resp = await fetch("session");
+        const data = await resp.json();
+        if (!data.loggedIn || data.role !== "ADMIN") {
+          // Redirect unauthorized users to login
+          alert("Admin session required. Redirecting to Administrator Login...");
+          window.location.href = "login.html?tab=admin";
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.error("Auth check error:", err);
+        return false;
+      }
+    }
+
+    async function loadAdminRecords() {
+      const isAuth = await checkAdminAuth();
+      if (!isAuth) return;
+
+      const cat = document.getElementById("adminCategory").value;
+      const search = document.getElementById("adminSearch").value;
+
+      const params = new URLSearchParams({
+        format: "json",
+        category: cat,
+        search: search
+      });
+
+      try {
+        const resp = await fetch("view-habits?" + params.toString());
+        if (!resp.ok) throw new Error("Failed to fetch habits");
+        const habits = await resp.json();
+        globalHabits = habits;
+
+        document.getElementById("adminTableCount").textContent = habits.length;
+        document.getElementById("adminTotalRecords").textContent = habits.length;
+
+        // Compute KPIs
+        let totalCo2 = 0;
+        let totalPts = 0;
+        const students = new Set();
+
+        habits.forEach(h => {
+          totalCo2 += h.co2SavedKg;
+          totalPts += h.points;
+          students.add(h.rollNumber.toUpperCase());
+        });
+
+        document.getElementById("adminTotalStudents").textContent = students.size;
+        document.getElementById("adminTotalCo2").textContent = totalCo2.toFixed(2) + " kg";
+        document.getElementById("adminTotalPoints").textContent = totalPts + " pts";
+
+        const tbody = document.getElementById("adminTableBody");
+        tbody.innerHTML = "";
+
+        if (habits.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 3rem; color: #64748b;">
+                No habit records match the monitoring criteria.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        habits.forEach(h => {
+          const row = document.createElement("tr");
+          const catClass = "cat-" + h.category.toLowerCase().replace(/[^a-z]/g, "");
+
+          row.innerHTML = `
+            <td><code>#${h.id}</code></td>
+            <td>${h.date}</td>
+            <td>
+              <strong>${h.studentName}</strong><br>
+              <small class="text-muted">${h.rollNumber}</small>
+            </td>
+            <td><span class="category-pill ${catClass}">${h.category}</span></td>
+            <td>
+              <strong>${h.activity}</strong><br>
+              <small class="text-muted">${h.quantity} ${h.unit}</small>
+            </td>
+            <td>
+              <span>${h.campusZone}</span>
+              ${h.notes ? `<br><small style="color: #64748b; font-style: italic;">"${h.notes}"</small>` : ""}
+            </td>
+            <td><span class="metric-badge co2-badge">-${h.co2SavedKg.toFixed(2)} kg</span></td>
+            <td><span class="metric-badge point-badge">+${h.points} pts</span></td>
+            <td>
+              <div style="display: flex; gap: 0.35rem; align-items: center;">
+                <a href="certificate.html?name=${encodeURIComponent(h.studentName)}&roll=${encodeURIComponent(h.rollNumber)}&points=${h.points}&co2=${h.co2SavedKg.toFixed(2)}&count=1" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; color: #047857; border-color: #a7f3d0; text-decoration: none; font-weight: 600;" title="Download Certificate for ${h.studentName}">
+                  📜 Cert
+                </a>
+                <button type="button" class="btn btn-danger-sm" onclick="adminDeleteHabit(${h.id})" title="Admin Delete Record">
+                  🗑️ Delete
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function adminDeleteHabit(id) {
+      if (!confirm(`ADMIN CONFIRMATION:\nAre you sure you want to permanently delete record #${id} from the database?`)) {
+        return;
+      }
+
+      try {
+        const body = new URLSearchParams({ action: "delete", id: id, format: "json" });
+        const resp = await fetch("view-habits", {
+          method: "POST",
+          body: body,
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json"
+          }
+        });
+
+        const alertBox = document.getElementById("statusAlert");
+        if (resp.ok) {
+          const result = await resp.json();
+          if (result.success) {
+            if (alertBox) {
+              alertBox.className = "alert alert-success";
+              alertBox.innerHTML = `<strong>Success:</strong> Record #${id} was permanently deleted by Administrator.`;
+              alertBox.style.display = "flex";
+            }
+            loadAdminRecords();
+          } else {
+            alert("Error: " + (result.message || "Failed to delete record."));
+          }
+        } else {
+          const errData = await resp.json().catch(() => ({}));
+          alert("Delete failed: " + (errData.message || "Admin authorization required."));
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("Failed to communicate with server to delete record.");
+      }
+    }
+
+    function toggleAdminPassBox() {
+      const box = document.getElementById("adminPassChangeBox");
+      if (box.style.display === "none") {
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    async function submitChangeAdminPassword(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById("adminCurrPass").value;
+      const newPassword = document.getElementById("adminNewPass").value;
+      const confirmPassword = document.getElementById("adminConfPass").value;
+
+      if (!currentPassword || !newPassword) {
+        alert("Please enter current and new password.");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        alert("New password and confirmation do not match.");
+        return;
+      }
+
+      const body = new URLSearchParams({
+        action: "change_admin_password",
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+        format: "json"
+      });
+
+      const resp = await fetch("session", {
+        method: "POST",
+        body: body,
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "X-Requested-With": "XMLHttpRequest"
+        }
+      });
+
+      const data = await resp.json();
+      const alertBox = document.getElementById("statusAlert");
+      if (data.success) {
+        alert(data.message);
+        document.getElementById("changeAdminPassForm").reset();
+        document.getElementById("adminPassChangeBox").style.display = "none";
+        if (alertBox) {
+          alertBox.className = "alert alert-success";
+          alertBox.innerHTML = `<strong>Success:</strong> ${data.message}`;
+          alertBox.style.display = "flex";
+        }
+      } else {
+        alert("Password change error: " + data.message);
+      }
+    }
+
+    function resetAdminFilter() {
+      document.getElementById("adminCategory").value = "All";
+      document.getElementById("adminSearch").value = "";
+      loadAdminRecords();
+    }
+
+
+    function exportCSV() {
+      if (!globalHabits || globalHabits.length === 0) {
+        alert("No records to export.");
+        return;
+      }
+      let csv = "ID,Date,Student Name,Roll Number,Category,Activity,Quantity,Unit,Campus Zone,Notes,CO2 Saved (kg),Points\n";
+      globalHabits.forEach(h => {
+        csv += `"${h.id}","${h.date}","${h.studentName}","${h.rollNumber}","${h.category}","${h.activity}","${h.quantity}","${h.unit}","${h.campusZone}","${(h.notes || '').replace(/"/g, '""')}","${h.co2SavedKg}","${h.points}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `campus_green_habits_audit_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      if (!globalHabits || globalHabits.length === 0) {
+        alert("No records to export.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(globalHabits, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `campus_green_habits_audit_${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+    }
+
+    let globalUsers = [];
+
+    async function loadRegisteredUsers() {
+      try {
+        const resp = await fetch("session?action=get_users");
+        if (resp.status === 403) {
+          alert("Admin session required. Redirecting to Administrator Login...");
+          window.location.href = "login.html?tab=admin";
+          return;
+        }
+        if (!resp.ok) throw new Error("Failed to load users list");
+        const users = await resp.json();
+        globalUsers = users;
+        renderUsersTable(users);
+      } catch (err) {
+        console.error("Error loading registered users:", err);
+        const tbody = document.getElementById("userRegistryBody");
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2rem;">Error loading user information from database.</td></tr>`;
+        }
+      }
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById("userRegistryBody");
+      const countEl = document.getElementById("userRegistryCount");
+      if (countEl) countEl.textContent = users.length;
+      if (!tbody) return;
+
+      tbody.innerHTML = "";
+      if (users.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2.5rem; color: #64748b;">
+              No registered student users recorded yet. Users logging into the Student section will appear here automatically.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      users.forEach((u, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong style="color: #0f172a; font-family: monospace; font-size: 0.95rem;">${escapeHtml(u.rollNumber)}</strong></td>
+          <td><span style="font-weight: 600; color: #1e293b;">${escapeHtml(u.studentName)}</span></td>
+          <td>
+            ${u.contact ? `<a href="mailto:${escapeHtml(u.contact)}" style="color: #0369a1; text-decoration: underline; font-size: 0.88rem;">${escapeHtml(u.contact)}</a>` : '<span style="color: #94a3b8; font-style: italic;">Not provided</span>'}
+          </td>
+          <td>
+            <span style="font-family: monospace; letter-spacing: 2px; background: #f1f5f9; padding: 3px 8px; border-radius: 4px; font-size: 0.88rem; border: 1px solid #cbd5e1; color: #64748b;" title="Password hidden for security">••••••••</span>
+          </td>
+          <td style="font-size: 0.82rem; color: #64748b;">${escapeHtml(u.createdAt || '-')}</td>
+          <td style="font-size: 0.82rem; color: #64748b;">${escapeHtml(u.lastLogin || '-')}</td>
+          <td><span style="background: #e2e8f0; padding: 2px 7px; border-radius: 10px; font-weight: 600; font-size: 0.82rem;">${u.habitCount}</span></td>
+          <td><strong style="color: #15803d; font-size: 0.9rem;">${u.totalPoints} pts</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterUsersTable() {
+      const q = (document.getElementById("userRegistrySearch").value || "").toLowerCase().trim();
+      if (!q) {
+        renderUsersTable(globalUsers);
+        return;
+      }
+      const filtered = globalUsers.filter(u => 
+        (u.rollNumber && u.rollNumber.toLowerCase().includes(q)) ||
+        (u.studentName && u.studentName.toLowerCase().includes(q)) ||
+        (u.contact && u.contact.toLowerCase().includes(q))
+      );
+      renderUsersTable(filtered);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeForJs(str) {
+      if (!str) return "";
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "\\\"");
+    }
+
+    let globalCertRequests = [];
+
+    async function loadCertRequests() {
+      try {
+        const resp = await fetch("session?action=get_cert_requests");
+        if (resp.status === 403) return;
+        if (!resp.ok) throw new Error("Failed to load certificate requests");
+        const data = await resp.json();
+        globalCertRequests = data.requests || [];
+        
+        const pendingCount = data.pendingCount || 0;
+        const badge = document.getElementById("certReqCountBadge");
+        if (badge) badge.textContent = `${pendingCount} PENDING`;
+        const topBadge = document.getElementById("topPendingCertBadge");
+        if (topBadge) topBadge.textContent = pendingCount;
+
+        filterCertRequests();
+      } catch (err) {
+        console.error("Error loading cert requests:", err);
+        const tbody = document.getElementById("certRequestsBody");
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2rem;">Error loading certificate requests.</td></tr>`;
+        }
+      }
+    }
+
+    function filterCertRequests() {
+      const statusFilter = document.getElementById("certReqStatusFilter").value;
+      const totalCountEl = document.getElementById("certReqTotalCount");
+      if (totalCountEl) totalCountEl.textContent = globalCertRequests.length;
+
+      let filtered = globalCertRequests;
+      if (statusFilter !== "ALL") {
+        filtered = globalCertRequests.filter(r => r.status === statusFilter);
+      }
+      renderCertRequests(filtered);
+    }
+
+    function renderCertRequests(requests) {
+      const tbody = document.getElementById("certRequestsBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (requests.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2.5rem; color: #64748b;">
+              No certificate requests found for the selected filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      requests.forEach(r => {
+        const tr = document.createElement("tr");
+
+        let statusBadge = "";
+        let actionsHtml = "";
+
+        if (r.status === "PENDING") {
+          statusBadge = `<span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">⏳ Pending Review</span>`;
+          actionsHtml = `
+            <div style="display: flex; gap: 0.4rem; justify-content: center;">
+              <button type="button" class="btn btn-primary" onclick="approveCertRequest(${r.id})" style="background: #047857; border-color: #047857; font-size: 0.75rem; padding: 0.25rem 0.6rem; font-weight: 700;" title="Grant 1-Time Download Access">
+                ✅ Grant 1-Time Access
+              </button>
+              <button type="button" class="btn btn-outline" onclick="rejectCertRequest(${r.id})" style="border-color: #fca5a5; color: #991b1b; font-size: 0.75rem; padding: 0.25rem 0.5rem;" title="Reject request">
+                ❌ Reject
+              </button>
+            </div>
+          `;
+        } else if (r.status === "APPROVED") {
+          statusBadge = `<span style="background: #ecfdf5; color: #065f46; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">✨ Access Granted (1-Time)</span>`;
+          actionsHtml = `
+            <div style="display: flex; gap: 0.4rem; justify-content: center; align-items: center;">
+              <span style="font-size: 0.78rem; color: #047857; font-weight:600;">Active (Not Used Yet)</span>
+              <button type="button" class="btn btn-outline" onclick="revokeCertRequest(${r.id})" style="border-color: #cbd5e1; color: #64748b; font-size: 0.72rem; padding: 0.2rem 0.45rem;">
+                Revoke
+              </button>
+            </div>
+          `;
+        } else if (r.status === "USED") {
+          statusBadge = `<span style="background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">✔️ Used / Generated</span>`;
+          actionsHtml = `
+            <div style="display: flex; gap: 0.4rem; justify-content: center; align-items: center;">
+              <span style="font-size: 0.78rem; color: #64748b;">Completed</span>
+              <button type="button" class="btn btn-outline" onclick="regrantCertRequest('${escapeForJs(r.rollNumber)}', '${escapeForJs(r.studentName)}')" style="border-color: #047857; color: #047857; font-size: 0.72rem; padding: 0.2rem 0.45rem;" title="Grant another 1-time access">
+                Re-grant
+              </button>
+            </div>
+          `;
+        } else {
+          statusBadge = `<span style="background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">❌ Rejected</span>`;
+          actionsHtml = `
+            <div style="display: flex; gap: 0.4rem; justify-content: center;">
+              <button type="button" class="btn btn-outline" onclick="approveCertRequest(${r.id})" style="border-color: #047857; color: #047857; font-size: 0.72rem; padding: 0.2rem 0.45rem;">
+                Approve Now
+              </button>
+            </div>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td><code>#${r.id}</code></td>
+          <td><strong style="color: #0f172a; font-family: monospace; font-size: 0.95rem;">${escapeHtml(r.rollNumber)}</strong></td>
+          <td><span style="font-weight: 600; color: #1e293b;">${escapeHtml(r.studentName)}</span></td>
+          <td>${r.contact ? `<a href="mailto:${escapeHtml(r.contact)}" style="color: #0369a1; text-decoration: underline; font-size: 0.85rem;">${escapeHtml(r.contact)}</a>` : '<span style="color: #94a3b8; font-style: italic;">Not provided</span>'}</td>
+          <td><strong style="color: #15803d;">${r.totalPoints} pts</strong> <small class="text-muted">(${r.habitCount} habits)</small></td>
+          <td style="font-size: 0.82rem; color: #64748b;">${escapeHtml(r.requestedAt || '-')}</td>
+          <td>${statusBadge}</td>
+          <td style="text-align: center;">${actionsHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function approveCertRequest(id) {
+      try {
+        const resp = await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "approve_cert_request",
+            requestId: id
+          })
+        });
+        const res = await resp.json();
+        if (res.success) {
+          alert("✅ Granted 1-time certificate generation access to the student!");
+          loadCertRequests();
+        } else {
+          alert("Error: " + (res.message || "Failed to approve request."));
+        }
+      } catch (e) {
+        alert("Error approving request: " + e.message);
+      }
+    }
+
+    async function rejectCertRequest(id) {
+      if (!confirm("Are you sure you want to reject this certificate request?")) return;
+      try {
+        const resp = await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "reject_cert_request",
+            requestId: id
+          })
+        });
+        const res = await resp.json();
+        if (res.success) {
+          alert("Certificate request rejected.");
+          loadCertRequests();
+        } else {
+          alert("Error: " + (res.message || "Failed to reject request."));
+        }
+      } catch (e) {
+        alert("Error rejecting request: " + e.message);
+      }
+    }
+
+    async function revokeCertRequest(id) {
+      if (!confirm("Revoke this student's approved access?")) return;
+      try {
+        const resp = await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "revoke_cert_request",
+            requestId: id
+          })
+        });
+        const res = await resp.json();
+        if (res.success) {
+          alert("Certificate access revoked.");
+          loadCertRequests();
+        } else {
+          alert("Error: " + (res.message || "Failed to revoke request."));
+        }
+      } catch (e) {
+        alert("Error revoking request: " + e.message);
+      }
+    }
+
+    async function regrantCertRequest(roll, name) {
+      try {
+        await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "request_cert_access",
+            rollNumber: roll,
+            studentName: name
+          })
+        });
+        const reqList = (await (await fetch("session?action=get_cert_requests")).json()).requests;
+        const newReq = reqList.find(r => r.rollNumber.toUpperCase() === roll.toUpperCase() && r.status === "PENDING");
+        if (newReq) {
+          await fetch("session", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+            body: new URLSearchParams({
+              action: "approve_cert_request",
+              requestId: newReq.id
+            })
+          });
+        }
+        alert("✅ Re-granted 1-time certificate access to student " + name + " (" + roll + ")!");
+        loadCertRequests();
+      } catch (e) {
+        alert("Error re-granting access: " + e.message);
+      }
+    }
+
+    loadAdminRecords();
+    loadRegisteredUsers();
+    loadCertRequests();
+  </script>
+</body>
+</html>

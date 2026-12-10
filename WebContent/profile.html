@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile &amp; Rewards of Appreciation - Campus Green Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">Campus Green Habit Tracker</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="log-habit.html">+ Log Habit</a>
+        <a href="view-habits.html">View Records</a>
+        <a href="analytics.html">Analytics &amp; Leaderboard</a>
+        <a href="profile.html" class="active">Profile &amp; Rewards</a>
+        <a href="login.html" class="btn btn-outline" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">Switch / Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="page-heading">
+      <h1>Student Profile &amp; Rewards of Appreciation</h1>
+      <p>Phase 3 &amp; Phase 4: State Management, Personal Performance, Milestone Tiers &amp; Appreciation Awards</p>
+    </div>
+
+    <!-- Active Profile & Role Banner -->
+    <div class="grid-2-col">
+
+      <!-- Active Session Status Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Current Session Status</h2>
+          <span class="badge live-badge" id="sessionStatusBadge">Checking...</span>
+        </div>
+
+        <div id="sessionDetails">
+          <p style="color: #64748b;">Loading student session context...</p>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="log-habit.html" class="btn btn-primary">+ Log Habit As This Student</a>
+          <a href="certificate.html" id="certBtn" class="btn btn-secondary" style="background: #b45309; border-color: #b45309;">
+            📜 View Certificate of Appreciation
+          </a>
+          <form method="POST" action="session" style="display: inline;">
+            <input type="hidden" name="action" value="logout">
+            <button type="submit" class="btn btn-outline" style="color: #ef4444; border-color: #fecaca;">Logout</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick Switch Student Identity Form -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Switch Student Identity</h2>
+          <span class="role-badge-user">Student User Role</span>
+        </div>
+
+        <form method="POST" action="session" class="form-grid">
+          <input type="hidden" name="action" value="user_login">
+
+          <div class="form-group full-width">
+            <label for="studentName">Student Name *</label>
+            <input type="text" id="studentName" name="studentName" placeholder="e.g. Diya Sen" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="rollNumber">Roll / Student ID *</label>
+            <input type="text" id="rollNumber" name="rollNumber" placeholder="e.g. 23IT044" required>
+          </div>
+
+          <div class="form-group full-width" style="margin-top: 0.5rem;">
+            <button type="submit" class="btn btn-secondary" style="width: 100%;">
+              Switch Student &rarr;
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Rewards of Appreciation Section -->
+    <section class="card" style="margin-top: 2rem; border-top: 4px solid #f59e0b;">
+      <div class="card-header">
+        <div>
+          <h2>🏆 Rewards of Appreciation &amp; Milestone Badges</h2>
+          <p style="font-size: 0.85rem; color: #64748b;">
+            Earn high green points by submitting sustainable campus habits to unlock verified certificates and awards!
+          </p>
+        </div>
+        <span class="category-pill cat-greendiet" id="currentPointsBadge">0 Green Points</span>
+      </div>
+
+      <!-- Milestone Progress Bar -->
+      <div style="background: #f8fafc; padding: 1.25rem 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--card-border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.9rem; font-weight: 700; color: #1e293b;" id="progressTitle">Next Milestone: Bronze Eco Star</span>
+          <span style="font-size: 0.85rem; font-weight: 700; color: #047857;" id="progressFraction">0 / 50 pts</span>
+        </div>
+        <div class="progress-bar-bg" style="height: 12px;">
+          <div class="progress-bar-fill" id="milestoneProgressBar" style="width: 0%; background: linear-gradient(90deg, #10b981 0%, #f59e0b 100%);"></div>
+        </div>
+      </div>
+
+      <!-- 4 Reward Tiers Grid -->
+      <div class="rewards-grid">
+
+        <!-- Tier 1: Bronze -->
+        <div class="reward-card" id="tierBronze">
+          <div class="reward-icon-circle">🥉</div>
+          <div class="reward-tier-name">Bronze Eco Pioneer</div>
+          <div class="reward-points-req">Requires 50+ Green Points</div>
+          <div class="reward-desc">
+            Awarded for taking your first steps toward active campus environmental sustainability and carbon savings.
+          </div>
+          <div id="tierTagBronze">
+            <span class="category-pill cat-wastereduction" style="font-size: 0.75rem;">🔒 Locked (Need 50 pts)</span>
+          </div>
+        </div>
+
+        <!-- Tier 2: Silver -->
+        <div class="reward-card" id="tierSilver">
+          <div class="reward-icon-circle">🥈</div>
+          <div class="reward-tier-name">Silver Eco Guardian</div>
+          <div class="reward-points-req">Requires 100+ Green Points</div>
+          <div class="reward-desc">
+            Consistent commitment to reusable habits, stairs instead of lifts, and zero food waste in campus cafeterias.
+          </div>
+          <div id="tierTagSilver">
+            <span class="category-pill cat-wastereduction" style="font-size: 0.75rem;">🔒 Locked (Need 100 pts)</span>
+          </div>
+        </div>
+
+        <!-- Tier 3: Gold -->
+        <div class="reward-card" id="tierGold">
+          <div class="reward-icon-circle">🥇</div>
+          <div class="reward-tier-name">Gold Campus Champion</div>
+          <div class="reward-points-req">Requires 200+ Green Points</div>
+          <div class="reward-desc">
+            Exemplary green leader! Unlocks the official University Certificate of Appreciation and Leaderboard Top Honors.
+          </div>
+          <div id="tierTagGold">
+            <span class="category-pill cat-wastereduction" style="font-size: 0.75rem;">🔒 Locked (Need 200 pts)</span>
+          </div>
+        </div>
+
+        <!-- Tier 4: Diamond -->
+        <div class="reward-card" id="tierDiamond">
+          <div class="reward-icon-circle">💎</div>
+          <div class="reward-tier-name">Diamond Earth Hero</div>
+          <div class="reward-points-req">Requires 500+ Green Points</div>
+          <div class="reward-desc">
+            Highest university honor. Campus sustainability Hall of Fame inclusion and lifetime environmental excellence seal.
+          </div>
+          <div id="tierTagDiamond">
+            <span class="category-pill cat-wastereduction" style="font-size: 0.75rem;">🔒 Locked (Need 500 pts)</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action to Print Certificate -->
+      <div style="margin-top: 1.75rem; text-align: center; padding: 1.25rem; background: #fffbeb; border-radius: 8px; border: 1px dashed #f59e0b;">
+        <h4 style="color: #92400e; margin-bottom: 0.35rem;">📜 Official Certificate of Environmental Appreciation</h4>
+        <p id="profileCertDesc" style="font-size: 0.88rem; color: #b45309; margin-bottom: 1rem;">
+          Students who achieve high points receive an official printable certificate signed by the Sustainability Directorate.
+        </p>
+        <a href="certificate.html" id="profileCertActionBtn" class="btn btn-primary" style="background: #b45309; border-color: #b45309;">
+          Open &amp; Print My Certificate of Appreciation &rarr;
+        </a>
+      </div>
+    </section>
+
+    <!-- Student's Personal Activity Ledger -->
+    <section class="card" style="margin-top: 2rem;">
+      <div class="card-header">
+        <h2>Personal Habits Recorded by Current Student</h2>
+        <span class="text-muted" style="font-size: 0.85rem;" id="personalSubtitle">Filtered by Roll Number</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Activity &amp; Metric</th>
+              <th>Campus Zone</th>
+              <th>CO<sub>2</sub> Avoided</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody id="personalHabitsBody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem;">Loading personal history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Campus Green Habit Tracker &bull; Phase 3: State Management &bull; Rewards of Appreciation</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    async function loadProfile() {
+      try {
+        const resp = await fetch("session");
+        const data = await resp.json();
+
+        const badge = document.getElementById("sessionStatusBadge");
+        const details = document.getElementById("sessionDetails");
+        const tbody = document.getElementById("personalHabitsBody");
+
+        if (!data.loggedIn) {
+          badge.textContent = "No Active Session";
+          badge.className = "category-pill cat-wastereduction";
+          details.innerHTML = `
+            <div style="padding: 1rem; background: #f8fafc; border-radius: 8px;">
+              <p>No student session active.</p>
+              <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem;">
+                <a href="login.html">Click here to Log In as Student or Administrator</a>.
+              </p>
+            </div>
+          `;
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">
+                Log in above to view personal history and appreciation awards.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        // Calculate points
+        let totalPts = data.sessionPoints || 0;
+        let totalCo2 = 0;
+        if (data.habits && data.habits.length > 0) {
+          let calcPts = 0;
+          data.habits.forEach(h => {
+            calcPts += h.points;
+            totalCo2 += h.co2SavedKg;
+          });
+          if (calcPts > totalPts) totalPts = calcPts;
+        }
+
+        badge.textContent = data.role === "ADMIN" ? "Administrator Session" : "Active Student Session";
+        badge.className = data.role === "ADMIN" ? "role-badge-admin" : "role-badge-user";
+
+        details.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px;">
+            <div>
+              <span style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: 700;">Student Name</span>
+              <h3 style="font-size: 1.3rem; color: #0f172a;">${data.studentName}</h3>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: 700;">Roll / Student ID</span>
+              <p style="font-family: monospace; font-size: 1rem; font-weight: 700;">${data.rollNumber}</p>
+            </div>
+            <div style="display: flex; gap: 2rem; border-top: 1px solid #e2e8f0; padding-top: 0.75rem;">
+              <div>
+                <span style="font-size: 0.78rem; color: #64748b; font-weight: 600;">HABITS LOGGED</span>
+                <p style="font-size: 1.3rem; font-weight: 800; color: #10b981;">${data.habits ? data.habits.length : data.sessionCount}</p>
+              </div>
+              <div>
+                <span style="font-size: 0.78rem; color: #64748b; font-weight: 600;">TOTAL GREEN POINTS</span>
+                <p style="font-size: 1.3rem; font-weight: 800; color: #0f766e;">${totalPts} pts</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("currentPointsBadge").textContent = `${totalPts} Green Points Earned`;
+
+        // Update Certificate Link URL & Admin Authorization Handling
+        const certLink = `certificate.html?name=${encodeURIComponent(data.studentName)}&roll=${encodeURIComponent(data.rollNumber)}&points=${totalPts}&co2=${totalCo2.toFixed(2)}&count=${data.habits ? data.habits.length : 0}`;
+        const certBtn = document.getElementById("certBtn");
+        const profileActionBtn = document.getElementById("profileCertActionBtn");
+        const profileCertDesc = document.getElementById("profileCertDesc");
+        const isAdmin = data.loggedIn && (data.role === "ADMIN" || data.isAdmin);
+
+        if (isAdmin) {
+          if (certBtn) {
+            certBtn.href = certLink;
+            certBtn.innerHTML = "📜 Download Certificate (Admin Authorized)";
+            certBtn.title = "Download official certificate for this student";
+            certBtn.style.background = "#047857";
+            certBtn.style.borderColor = "#047857";
+          }
+          if (profileActionBtn) {
+            profileActionBtn.href = certLink;
+            profileActionBtn.innerHTML = "Open &amp; Download Student Certificate (Admin Authorized) &rarr;";
+            profileActionBtn.style.background = "#047857";
+            profileActionBtn.style.borderColor = "#047857";
+          }
+          if (profileCertDesc) {
+            profileCertDesc.innerHTML = "Administrator authority active. You are authorized to review and print/download this student's official certificate.";
+          }
+        } else {
+          const certStatus = data.certStatus || "NONE";
+          if (certStatus === "APPROVED") {
+            if (certBtn) {
+              certBtn.href = certLink;
+              certBtn.innerHTML = "📜 View Certificate (Approved - 1-Time Access)";
+              certBtn.title = "1-Time access granted by Administrator";
+              certBtn.style.background = "#047857";
+              certBtn.style.borderColor = "#047857";
+              certBtn.onclick = null;
+            }
+            if (profileActionBtn) {
+              profileActionBtn.href = certLink;
+              profileActionBtn.innerHTML = "Open &amp; Print My Certificate (Approved) &rarr;";
+              profileActionBtn.className = "btn btn-primary";
+              profileActionBtn.style.background = "#047857";
+              profileActionBtn.style.borderColor = "#047857";
+              profileActionBtn.style.color = "white";
+              profileActionBtn.onclick = null;
+            }
+            if (profileCertDesc) {
+              profileCertDesc.innerHTML = "✅ <strong>1-Time Access Granted by Administrator!</strong> You can now open, print, or save your official Certificate of Appreciation.";
+            }
+          } else if (certStatus === "PENDING") {
+            if (certBtn) {
+              certBtn.href = "javascript:void(0)";
+              certBtn.innerHTML = "⏳ Request Pending Admin Approval";
+              certBtn.title = "Your certificate request is waiting for administrator review";
+              certBtn.style.background = "#f59e0b";
+              certBtn.style.borderColor = "#f59e0b";
+              certBtn.onclick = function() { alert("Your certificate request is pending administrator approval. Please wait for the admin to grant access."); };
+            }
+            if (profileActionBtn) {
+              profileActionBtn.href = "javascript:void(0)";
+              profileActionBtn.innerHTML = "⏳ Certificate Request Pending Approval &rarr;";
+              profileActionBtn.className = "btn btn-outline";
+              profileActionBtn.style.background = "#fffbeb";
+              profileActionBtn.style.color = "#b45309";
+              profileActionBtn.style.borderColor = "#f59e0b";
+              profileActionBtn.onclick = function() { alert("Your certificate request is pending administrator approval. Please wait for the admin to grant access."); };
+            }
+            if (profileCertDesc) {
+              profileCertDesc.innerHTML = "Your certificate request has been submitted and is waiting for administrator approval.";
+            }
+          } else {
+            // NONE or USED
+            if (certBtn) {
+              certBtn.href = "javascript:void(0)";
+              certBtn.innerHTML = "📩 Request Certificate Access";
+              certBtn.title = "Submit a request to the Administrator to access certificate";
+              certBtn.style.background = "#2563eb";
+              certBtn.style.borderColor = "#2563eb";
+              certBtn.onclick = function() { requestProfileCertAccess(data.rollNumber, data.studentName); };
+            }
+            if (profileActionBtn) {
+              profileActionBtn.href = "javascript:void(0)";
+              profileActionBtn.innerHTML = "📩 Request Admin to Access Certificate &rarr;";
+              profileActionBtn.className = "btn btn-primary";
+              profileActionBtn.style.background = "#2563eb";
+              profileActionBtn.style.borderColor = "#2563eb";
+              profileActionBtn.style.color = "white";
+              profileActionBtn.onclick = function() { requestProfileCertAccess(data.rollNumber, data.studentName); };
+            }
+            if (profileCertDesc) {
+              profileCertDesc.innerHTML = certStatus === "USED"
+                ? "Your previous certificate access has been used. If you need to view or print your certificate again, submit a new request to the Administrator."
+                : "Official certificate download requires Administrator authorization. Click below to request 1-time access from the Administrator.";
+            }
+          }
+        }
+
+        // Update Rewards & Progress Bar
+        updateRewardsProgress(totalPts);
+
+        // Render student's habits
+        document.getElementById("personalSubtitle").textContent = `Showing all submissions by Roll ID: ${data.rollNumber}`;
+        tbody.innerHTML = "";
+
+        if (!data.habits || data.habits.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">
+                You haven't logged any green habits yet. <a href="log-habit.html">Log your first habit to earn points!</a>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        data.habits.forEach(h => {
+          tbody.innerHTML += `
+            <tr>
+              <td><code>#${h.id}</code></td>
+              <td>${h.date}</td>
+              <td><span class="category-pill cat-${h.category.toLowerCase().replace(/[^a-z]/g, '')}">${h.category}</span></td>
+              <td><strong>${h.activity}</strong><br><small class="text-muted">${h.quantity} ${h.unit}</small></td>
+              <td>${h.campusZone}</td>
+              <td><span class="metric-badge co2-badge">-${h.co2SavedKg.toFixed(2)} kg</span></td>
+              <td><span class="metric-badge point-badge">+${h.points} pts</span></td>
+            </tr>
+          `;
+        });
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updateRewardsProgress(pts) {
+      const progressBar = document.getElementById("milestoneProgressBar");
+      const progressTitle = document.getElementById("progressTitle");
+      const progressFraction = document.getElementById("progressFraction");
+
+      // Progress computation
+      if (pts < 50) {
+        progressTitle.textContent = "Next Milestone: 🥉 Bronze Eco Pioneer (50 pts)";
+        progressFraction.textContent = `${pts} / 50 pts`;
+        progressBar.style.width = Math.min(100, Math.round((pts / 50) * 100)) + "%";
+      } else if (pts < 100) {
+        progressTitle.textContent = "Next Milestone: 🥈 Silver Eco Guardian (100 pts)";
+        progressFraction.textContent = `${pts} / 100 pts`;
+        progressBar.style.width = Math.min(100, Math.round((pts / 100) * 100)) + "%";
+      } else if (pts < 200) {
+        progressTitle.textContent = "Next Milestone: 🥇 Gold Campus Champion (200 pts)";
+        progressFraction.textContent = `${pts} / 200 pts`;
+        progressBar.style.width = Math.min(100, Math.round((pts / 200) * 100)) + "%";
+      } else {
+        progressTitle.textContent = "🏆 Highest Tier: 💎 Diamond Earth Hero Achieved!";
+        progressFraction.textContent = `${pts} pts (Unlocked!)`;
+        progressBar.style.width = "100%";
+      }
+
+      // Unlock Tiers
+      unlockTier("tierBronze", "tierTagBronze", pts >= 50, "🥉 Bronze Unlocked!");
+      unlockTier("tierSilver", "tierTagSilver", pts >= 100, "🥈 Silver Unlocked!");
+      unlockTier("tierGold", "tierTagGold", pts >= 200, "🥇 Gold Champion Unlocked!");
+      unlockTier("tierDiamond", "tierTagDiamond", pts >= 500, "💎 Diamond Hero Unlocked!");
+    }
+
+    function unlockTier(cardId, tagId, isUnlocked, label) {
+      const card = document.getElementById(cardId);
+      const tag = document.getElementById(tagId);
+      if (isUnlocked) {
+        card.classList.add("unlocked");
+        card.classList.remove("locked");
+        tag.innerHTML = `<span class="reward-unlocked-tag">✨ ${label}</span>`;
+      } else {
+        card.classList.add("locked");
+        card.classList.remove("unlocked");
+      }
+    }
+
+    async function requestProfileCertAccess(roll, name) {
+      if (!confirm(`Submit a request to the Administrator to access and generate your official Certificate of Appreciation?`)) {
+        return;
+      }
+      try {
+        const resp = await fetch("session", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body: new URLSearchParams({
+            action: "request_cert_access",
+            rollNumber: roll,
+            studentName: name
+          })
+        });
+        const res = await resp.json();
+        if (res.success) {
+          alert("✅ Request Submitted Successfully!\nYour request has been forwarded to the Administrator. Once approved, you will be granted 1-time access to view and print your certificate.");
+          loadProfile();
+        } else {
+          alert("Notice: " + (res.message || "Failed to submit request."));
+        }
+      } catch (err) {
+        alert("Error sending request: " + err.message);
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

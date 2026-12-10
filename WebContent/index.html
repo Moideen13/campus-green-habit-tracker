@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Green Habit Tracker - Sustainable Campus Initiative</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Prevent initial flicker of theRestContainer before session check resolves */
+    #theRestContainer {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">Campus Green Habit Tracker</a>
+
+      <!-- Navigation for Authenticated Users (Shown AFTER log in) -->
+      <nav class="nav-links" id="authNavLinks" style="display: none;">
+        <a href="index.html" class="active">Home</a>
+        <a href="log-habit.html">+ Log Habit</a>
+        <a href="view-habits.html">View Records</a>
+        <a href="analytics.html">Analytics &amp; Leaderboard</a>
+        <a href="profile.html">Profile &amp; Rewards</a>
+        <span id="navUserBadge" style="font-size: 0.8rem; font-weight: 700; color: #1e293b; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 9999px;"></span>
+        <form method="POST" action="session" style="display: inline; margin: 0;">
+          <input type="hidden" name="action" value="logout">
+          <button type="submit" class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.78rem; border-color: #fca5a5; color: #991b1b; background: white;">
+            Sign Out
+          </button>
+        </form>
+      </nav>
+
+      <!-- Navigation for Unauthenticated Visitors (Shown when opened before log in) -->
+      <nav class="nav-links" id="guestNavLinks">
+        <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;">🔒 Please Log In to Access Portal</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div id="statusAlert" style="display: none;"></div>
+
+    <!-- ========================================================================= -->
+    <!-- 1. LOGIN GATEWAY (Shown by default when opening the site until logged in) -->
+    <!-- ========================================================================= -->
+    <div id="loginGateway">
+      <div class="page-heading">
+        <h1>Account Access &amp; Authentication</h1>
+        <p>Please log in with your credentials to enter the Campus Green Tracker portal</p>
+      </div>
+
+      <div class="auth-wrapper">
+        <!-- Tabs for User vs Admin -->
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab-btn active" id="userTabBtn" onclick="switchAuthTab('user')">
+            <span>🎓 Student / User Login</span>
+          </button>
+          <button type="button" class="auth-tab-btn admin-tab" id="adminTabBtn" onclick="switchAuthTab('admin')">
+            <span>🛡️ Administrator Portal</span>
+          </button>
+        </div>
+
+        <div class="auth-card">
+
+          <!-- STUDENT / USER LOGIN FORM -->
+          <div id="userLoginForm">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+              <div>
+                <h2 style="font-size: 1.35rem; color: #0f172a;">Student Login &amp; Registration</h2>
+                <p style="font-size: 0.85rem; color: #64748b;">Enter your Name, Student ID, Contact details, and Password</p>
+              </div>
+              <span class="role-badge-user">User Role</span>
+            </div>
+
+            <form method="POST" action="session" autocomplete="off" id="studentLoginForm" novalidate>
+              <input type="hidden" name="action" value="user_login">
+
+              <!-- 1. Student Full Name -->
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="studentName">Student Full Name *</label>
+                <input type="text" id="studentName" name="studentName" placeholder="Enter full name" autocomplete="off" required>
+              </div>
+
+              <!-- 2. Student / Roll ID -->
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="rollNumber">Roll / Student ID *</label>
+                <input type="text" id="rollNumber" name="rollNumber" placeholder="Enter student / roll ID" autocomplete="off" required>
+              </div>
+
+              <!-- 3. Student Contact -->
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="studentContact">Contact (Email or Mobile No.) *</label>
+                <input type="text" id="studentContact" name="contact" placeholder="Enter email or contact number" autocomplete="off" required>
+              </div>
+
+              <!-- 4. Password -->
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="studentPassword">Account Password *</label>
+                <input type="password" id="studentPassword" name="password" placeholder="Enter password" autocomplete="new-password" required>
+                <span class="text-muted" style="font-size: 0.78rem; display: block; margin-top: 0.25rem;">
+                  First time logging in? Your password and contact will be registered to your Student ID automatically.
+                </span>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 1rem;">
+                Log In as Student &rarr;
+              </button>
+            </form>
+          </div>
+
+          <!-- ADMINISTRATOR LOGIN FORM -->
+          <div id="adminLoginForm" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+              <div>
+                <h2 style="font-size: 1.35rem; color: #991b1b;">Administrator Portal</h2>
+                <p style="font-size: 0.85rem; color: #64748b;">Full monitoring authority, database audit, and user password registry</p>
+              </div>
+              <span class="role-badge-admin">Admin Role</span>
+            </div>
+
+            <form method="POST" action="session" id="adminAuthForm" autocomplete="off">
+              <input type="hidden" name="action" value="admin_login">
+
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="adminUsername">Admin Username *</label>
+                <input type="text" id="adminUsername" name="username" placeholder="Enter admin username" autocomplete="off" required>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="adminPassword">Admin Password *</label>
+                <input type="password" id="adminPassword" name="password" placeholder="Enter admin password" autocomplete="new-password" required>
+              </div>
+
+              <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 0.8rem; font-size: 1rem; background: #991b1b; border-color: #991b1b;">
+                Log In to Admin Monitoring Console &rarr;
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- 2. THE REST OF THE APPLICATION (Shown ONLY AFTER SUCCESSFUL LOGIN)        -->
+    <!-- ========================================================================= -->
+    <div id="theRestContainer">
+
+      <!-- Active Session Greeting Card -->
+      <div id="activeSessionNotice" class="alert alert-success" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;"></div>
+
+      <!-- Hero Section -->
+      <section class="hero-card">
+        <div class="hero-content">
+          <span class="hero-badge">Web Technology Academic Course Project &bull; Active Student Portal</span>
+          <h1 class="hero-title">Track, Quantify &amp; Celebrate Campus Sustainability</h1>
+          <p class="hero-desc">
+            Empowering university students to log eco-friendly habits, earn high-impact green points, and unlock <strong>Rewards of Appreciation</strong>.
+          </p>
+          <div class="hero-actions">
+            <a href="log-habit.html" class="btn btn-hero">+ Log a Green Habit (Student User)</a>
+            <a href="profile.html" class="btn btn-hero-outline">🏆 Rewards &amp; Certificates</a>
+            <a href="view-habits.html" class="btn btn-hero-outline">View Public Ledger</a>
+            <a href="analytics.html" class="btn btn-hero-outline">Analytics &amp; Leaderboard</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Project Phases & CLO Mapping -->
+      <div class="page-heading">
+        <h2>Curriculum Phase Implementation Matrix</h2>
+        <p>System architecture mapped directly to course learning outcomes (CLO1, CLO2, CLO3):</p>
+      </div>
+
+      <div class="phase-grid">
+        <!-- Phase 1 -->
+        <div class="phase-card">
+          <span class="phase-badge">Phase 1 &bull; CLO1</span>
+          <h3>Basic Web Interface &amp; Data Input</h3>
+          <ul>
+            <li>Data-oriented green habit use-case definition</li>
+            <li>Semantic HTML5 layout &amp; navigation bar</li>
+            <li>Multi-field data entry form with 8 attributes</li>
+            <li>Client-side JavaScript validation &amp; error cues</li>
+          </ul>
+          <a href="log-habit.html" class="btn btn-primary" style="width: 100%;">Open Data Entry Form</a>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="phase-card">
+          <span class="phase-badge">Phase 2 &bull; CLO2</span>
+          <h3>Client-Server Data Flow</h3>
+          <ul>
+            <li>HTTP POST submission for habit creation</li>
+            <li>HTTP GET querying for filters &amp; searches</li>
+            <li>Request processing via <code>HabitLoggerServlet</code></li>
+            <li>Dynamic response generation &amp; validation</li>
+          </ul>
+          <a href="log-habit.html" class="btn btn-outline" style="width: 100%;">Test Form Submission</a>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="phase-card">
+          <span class="phase-badge">Phase 3 &bull; CLO3</span>
+          <h3>Data Handling &amp; State Management</h3>
+          <ul>
+            <li>Thread-safe persistent <code>DatabaseManager</code></li>
+            <li><code>HttpSession</code> user state &amp; points tracking</li>
+            <li>Structured data presentation via HTML tables</li>
+            <li>Real-time dynamic campus records ledger</li>
+          </ul>
+          <a href="view-habits.html" class="btn btn-outline" style="width: 100%;">Explore Data Ledger</a>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="phase-card">
+          <span class="phase-badge">Phase 4 &bull; CLO3</span>
+          <h3>Data Processing &amp; Final Integration</h3>
+          <ul>
+            <li>Category filtering, student search, &amp; sorting</li>
+            <li>Aggregated statistics (totals, averages, counts)</li>
+            <li>Campus Green Champions leaderboard</li>
+            <li>End-to-end integration: Input &rarr; Process &rarr; Display</li>
+          </ul>
+          <a href="analytics.html" class="btn btn-outline" style="width: 100%;">View Analytics Dashboard</a>
+        </div>
+      </div>
+
+      <!-- Quick Stats Preview -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Live Campus Sustainability At A Glance</h2>
+          <a href="analytics.html" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">Full Dashboard &rarr;</a>
+        </div>
+        <div class="stats-grid" id="homeStats">
+          <div class="stat-card">
+            <div class="stat-content">
+              <h3 id="statTotalHabits">0</h3>
+              <p>Habits Logged</p>
+            </div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-content">
+              <h3 id="statTotalCo2">0.00 kg</h3>
+              <p>CO<sub>2</sub> Saved</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-content">
+              <h3 id="statTotalPoints">0</h3>
+              <p>Total Green Points</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-content">
+              <h3 id="statTotalStudents">0</h3>
+              <p>Contributing Students</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p><strong>Campus Green Habit Tracker</strong> &bull; Built with Java Servlets, HTML5, CSS3, &amp; Persistent Database &bull; CLO1, CLO2, CLO3</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    function switchAuthTab(tab) {
+      const userBtn = document.getElementById("userTabBtn");
+      const adminBtn = document.getElementById("adminTabBtn");
+      const userForm = document.getElementById("userLoginForm");
+      const adminForm = document.getElementById("adminLoginForm");
+
+      if (tab === "admin") {
+        userBtn.classList.remove("active");
+        adminBtn.classList.add("active");
+        userForm.style.display = "none";
+        adminForm.style.display = "block";
+      } else {
+        adminBtn.classList.remove("active");
+        userBtn.classList.add("active");
+        adminForm.style.display = "none";
+        userForm.style.display = "block";
+      }
+    }
+
+
+
+    // Gate checking: check if user is logged in
+    async function checkEntryGate() {
+      try {
+        const resp = await fetch("session");
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        const loginGateway = document.getElementById("loginGateway");
+        const theRestContainer = document.getElementById("theRestContainer");
+        const authNavLinks = document.getElementById("authNavLinks");
+        const guestNavLinks = document.getElementById("guestNavLinks");
+        const navUserBadge = document.getElementById("navUserBadge");
+        const sessionNotice = document.getElementById("activeSessionNotice");
+
+        if (data.loggedIn) {
+          // If admin, navigate straight to admin portal
+          if (data.role === "ADMIN") {
+            window.location.replace("admin.html");
+            return;
+          }
+
+          // User is logged in -> Hide login gateway, show THE REST!
+          if (loginGateway) loginGateway.style.display = "none";
+          if (theRestContainer) theRestContainer.style.display = "block";
+          if (authNavLinks) authNavLinks.style.display = "flex";
+          if (guestNavLinks) guestNavLinks.style.display = "none";
+
+          if (navUserBadge) {
+            navUserBadge.textContent = "🎓 " + data.studentName;
+          }
+
+          if (sessionNotice) {
+            sessionNotice.innerHTML = `
+              <span>Logged in as <strong>${data.studentName}</strong> (${data.rollNumber}) &bull; <span class="role-badge-user">User Role</span></span>
+              <span>Logged Habits: <strong>${data.sessionCount}</strong> | Points: <strong>${data.sessionPoints} pts</strong> &bull; <a href="profile.html" style="color: inherit; text-decoration: underline; font-weight:700;">View Rewards &rarr;</a></span>
+            `;
+          }
+
+          // Fetch live statistics for dashboard preview
+          fetchLiveStats();
+        } else {
+          // Not logged in -> Show ONLY login gateway, hide the rest!
+          if (loginGateway) loginGateway.style.display = "block";
+          if (theRestContainer) theRestContainer.style.display = "none";
+          if (authNavLinks) authNavLinks.style.display = "none";
+          if (guestNavLinks) guestNavLinks.style.display = "flex";
+        }
+      } catch (err) {
+        console.error("Gate verification error:", err);
+      }
+    }
+
+    function fetchLiveStats() {
+      fetch('analytics?format=json')
+        .then(res => res.json())
+        .then(data => {
+          if (document.getElementById('statTotalHabits')) document.getElementById('statTotalHabits').textContent = data.totalEntries || 0;
+          if (document.getElementById('statTotalCo2')) document.getElementById('statTotalCo2').textContent = (data.totalCo2SavedKg || 0).toFixed(2) + ' kg';
+          if (document.getElementById('statTotalPoints')) document.getElementById('statTotalPoints').textContent = (data.totalPoints || 0) + ' pts';
+          if (document.getElementById('statTotalStudents')) document.getElementById('statTotalStudents').textContent = data.totalStudents || 0;
+        })
+        .catch(() => {});
+    }
+
+    // Process alerts from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("tab") === "admin") {
+      switchAuthTab("admin");
+    }
+
+    const alertBox = document.getElementById("statusAlert");
+    if (alertBox) {
+      if (urlParams.has("error")) {
+        alertBox.className = "alert alert-error";
+        alertBox.innerHTML = `<strong>Notice:</strong> ${decodeURIComponent(urlParams.get("error"))}`;
+        alertBox.style.display = "flex";
+      } else if (urlParams.has("success") || urlParams.has("loginSuccess")) {
+        alertBox.className = "alert alert-success";
+        alertBox.innerHTML = "<strong>Welcome!</strong> Authentication successful. You can now use all Campus Green Tracker features.";
+        alertBox.style.display = "flex";
+      } else if (urlParams.has("loggedOut")) {
+        alertBox.className = "alert alert-success";
+        alertBox.innerHTML = "You have been logged out successfully. Sign in with your credentials to continue.";
+        alertBox.style.display = "flex";
+      }
+    }
+
+    // Run gate check immediately
+    checkEntryGate();
+
+    // =========================================================================
+    // Real-Time Student Form Validation (Name, Roll, Contact, Password)
+    // =========================================================================
+    (function setupLoginFormValidation() {
+      const form = document.getElementById("studentLoginForm");
+      if (!form) return;
+
+      const nameInput = document.getElementById("studentName");
+      const rollInput = document.getElementById("rollNumber");
+      const contactInput = document.getElementById("studentContact");
+      const passwordInput = document.getElementById("studentPassword");
+
+      // 1. Name: only alphabets (letters and spaces)
+      function validateName(val) {
+        val = (val || "").trim();
+        if (!val) {
+          return { valid: false, msg: "Name is required." };
+        }
+        if (!/^[A-Za-z\s]+$/.test(val)) {
+          return { valid: false, msg: "Name should contain only alphabets." };
+        }
+        return { valid: true };
+      }
+
+      // 2. Roll number: must contain both letters and numbers
+      function validateRoll(val) {
+        val = (val || "").trim();
+        if (!val) {
+          return { valid: false, msg: "Roll number is required." };
+        }
+        const hasLetters = /[A-Za-z]/.test(val);
+        const hasNumbers = /[0-9]/.test(val);
+        const isAlphaNum = /^[A-Za-z0-9\-]+$/.test(val);
+        if (!isAlphaNum || !hasLetters || !hasNumbers) {
+          return { valid: false, msg: "Roll number should contain numbers and alphabets." };
+        }
+        return { valid: true };
+      }
+
+      // 3. Contact: numbers only, or if email it must end with @gmail.com
+      function validateContact(val) {
+        val = (val || "").trim();
+        if (!val) {
+          return { valid: false, msg: "Contact is required." };
+        }
+        // Check if only digits
+        if (/^[0-9]+$/.test(val)) {
+          return { valid: true };
+        }
+        // Check if email format
+        if (val.includes("@") || /[A-Za-z]/.test(val)) {
+          if (/^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(val)) {
+            return { valid: true };
+          } else {
+            return { valid: false, msg: "Email must end with @gmail.com." };
+          }
+        }
+        return { valid: false, msg: "Contact should contain only numbers or end with @gmail.com." };
+      }
+
+      // 4. Password: must contain at least 8 characters
+      function validatePassword(val) {
+        val = val || "";
+        if (!val) {
+          return { valid: false, msg: "Password is required." };
+        }
+        if (val.length < 8) {
+          return { valid: false, msg: "Password must be at least 8 characters." };
+        }
+        return { valid: true };
+      }
+
+      function showFieldError(input, msg) {
+        input.classList.add("input-error");
+        const parent = input.parentElement;
+        let existing = parent.querySelector(".field-error-msg");
+        if (!existing) {
+          existing = document.createElement("div");
+          existing.className = "field-error-msg";
+          parent.appendChild(existing);
+        }
+        existing.innerHTML = `<span class="error-icon">⚠</span> <span>${msg}</span>`;
+      }
+
+      function clearFieldError(input) {
+        input.classList.remove("input-error");
+        const parent = input.parentElement;
+        const existing = parent.querySelector(".field-error-msg");
+        if (existing) {
+          existing.remove();
+        }
+      }
+
+      const fieldList = [
+        { el: nameInput, validator: validateName },
+        { el: rollInput, validator: validateRoll },
+        { el: contactInput, validator: validateContact },
+        { el: passwordInput, validator: validatePassword }
+      ];
+
+      fieldList.forEach(({ el, validator }) => {
+        if (!el) return;
+
+        // Validation on blur (when leaving input)
+        el.addEventListener("blur", function () {
+          const res = validator(el.value);
+          if (!res.valid) {
+            showFieldError(el, res.msg);
+          } else {
+            clearFieldError(el);
+          }
+        });
+
+        // Clear error as user types
+        el.addEventListener("input", function () {
+          const res = validator(el.value);
+          if (res.valid) {
+            clearFieldError(el);
+          } else {
+            // If already showing error, update message
+            const parent = el.parentElement;
+            if (parent.querySelector(".field-error-msg")) {
+              showFieldError(el, res.msg);
+            }
+          }
+        });
+      });
+
+      // Final submission check
+      form.addEventListener("submit", function (e) {
+        let isFormValid = true;
+        let firstInvalid = null;
+
+        fieldList.forEach(({ el, validator }) => {
+          if (!el) return;
+          const res = validator(el.value);
+          if (!res.valid) {
+            showFieldError(el, res.msg);
+            isFormValid = false;
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            clearFieldError(el);
+          }
+        });
+
+        if (!isFormValid) {
+          e.preventDefault();
+          if (firstInvalid) {
+            firstInvalid.focus();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
